@@ -446,6 +446,9 @@ td.pct{text-align:center}
           <th onclick="sortTable('tbl-satker',4)">%</th>
           <th onclick="sortTable('tbl-satker',5)" class="num">RPD (Target)</th>
           <th>Dev. RPD</th>
+          <th class="num">% Gap Deviasi</th>
+          <th class="num">Outstanding Kontrak</th>
+          <th class="num">Sisa Pagu<br><small style="font-weight:400">Pagu - (Real + OK)</small></th>
           <th id="cmp-col1-hdr" class="num" style="display:none">Tgl 1</th>
           <th id="cmp-col2-hdr" class="num" style="display:none">Tgl 2</th>
           <th id="cmp-col3-hdr" class="num" style="display:none">Kenaikan</th>
@@ -1181,6 +1184,10 @@ function buildSatkerTable(cmp1=null, cmp2=null) {
     const devRpd = rv - rpdTarget;
     const devCls = devRpd>=0?'color:#155724':'color:#721C24';
     const devTxt = devRpd>=0?`+${fmtM(devRpd)}`:`-${fmtM(Math.abs(devRpd))}`;
+    const gapPct = rpdTarget>0 ? devRpd/rpdTarget*100 : 0;
+    const okSat = OK_BY_SATKER[s.SATKER]||0;
+    const sisaPagu = s.PAGU_NETTO - (rv + okSat);
+    const sisaCls = sisaPagu<0?'color:#721C24;font-weight:600':'';
     
     let cmpCols = '';
     if(showCmp) {
@@ -1200,6 +1207,9 @@ function buildSatkerTable(cmp1=null, cmp2=null) {
       <td class="pct">${pctBadge(pct)}</td>
       <td class="num">${fmtM(rpdTarget)}</td>
       <td class="num" style="${devCls};font-weight:600">${devTxt}</td>
+      <td class="num" style="${devCls};font-weight:600">${gapPct>=0?'+':''}${gapPct.toFixed(2)}%</td>
+      <td class="num">${fmtM(okSat)}</td>
+      <td class="num" style="${sisaCls}">${sisaPagu<0?'-'+fmtM(Math.abs(sisaPagu)):fmtM(sisaPagu)}</td>
       ${cmpCols}
       <td>${progressBar(pct,pct<50?'red':pct<70?'orange':'')}</td>
     </tr>`;
@@ -1545,6 +1555,7 @@ function saveOkData() {
   try { localStorage.setItem('ok_data_v4', JSON.stringify(OK_DATA)); } catch(e){}
 }
 
+const OK_BY_SATKER = {}; KONTRAK_DATA.forEach(k=>{OK_BY_SATKER[k.kode]=(OK_BY_SATKER[k.kode]||0)+k.sisa;});
 function statusKontrakCls(s){return s==='SELESAI TEPAT WAKTU'?'badge-green':s==='BELUM SELESAI'?'badge-blue':s==='SELESAI TERLAMBAT'?'badge-yellow':'badge-red';}
 function buildOutstanding() {
   const tbody = document.getElementById('tbody-outstanding');
@@ -1766,6 +1777,8 @@ if (APPS_SCRIPT_URL) {
         KONTRAK_DATA.length = 0;
         gs.kontrak.forEach(k => KONTRAK_DATA.push({kode:Number(k.KodeSatker),uraian:String(k.uraian||''),status:String(k.status||''),tgl:String(k.tglSelesai||''),sisa:Number(k.sisaKontrak)||0}));
         KONTRAK_DATA.sort((a,b)=>b.sisa-a.sisa);
+        for (const k in OK_BY_SATKER) delete OK_BY_SATKER[k];
+        KONTRAK_DATA.forEach(k=>{OK_BY_SATKER[k.kode]=(OK_BY_SATKER[k.kode]||0)+k.sisa;});
       }
       if (gs.config) {
         if (gs.config['tgl_data']) D.summary.tgl_data = gs.config['tgl_data'];
