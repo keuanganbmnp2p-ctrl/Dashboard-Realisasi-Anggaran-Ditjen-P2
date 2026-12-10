@@ -255,7 +255,6 @@ td.pct{text-align:center}
   <div class="tab" onclick="showTab('t-jb')">📋 Per Jenis Belanja</div>
   <div class="tab" onclick="showTab('t-kegiatan')">🎯 Per Kegiatan</div>
   <div class="tab" onclick="showTab('t-satker')">🏥 Per Satker</div>
-  <div class="tab" onclick="showTab('t-unit')">🏢 Per Unit Kerja</div>
   <div class="tab" onclick="showTab('t-timkerja')">👥 Per Tim Kerja</div>
   <div class="tab" onclick="showTab('t-kpdetail')">🏛️ Per Direktorat</div>
   <div class="tab" onclick="showTab('t-kurvas')">📉 Kurva S</div>
@@ -454,44 +453,6 @@ td.pct{text-align:center}
         </tr>
       </thead>
       <tbody id="tbody-satker"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- TAB: UNIT KERJA -->
-<div id="t-unit" class="tab-content">
-  <div class="sec-hdr">
-    <div class="sec-title">🏢 Realisasi Per Unit Kerja</div>
-    <div class="sec-actions">
-      <button class="btn btn-primary btn-sm" onclick="downloadChart('chart-unit','UnitKerja')">⬇ Grafik</button>
-      <button class="btn btn-outline btn-sm" onclick="downloadCSV('tbl-unit','UnitKerja')">⬇ CSV</button>
-    </div>
-  </div>
-  <div class="compare-panel">
-    <div class="cp-title">🔄 Perbandingan 2 Tanggal per Unit Kerja</div>
-    <div class="compare-row">
-      <div><label>Tanggal 1</label><select id="cmp-date1-unit" onchange="updateUnitCompare()"><option value="">-- Pilih --</option></select></div>
-      <div><label>Tanggal 2</label><select id="cmp-date2-unit" onchange="updateUnitCompare()"><option value="">-- Pilih --</option></select></div>
-      <div><label>Jenis</label><select id="cmp-type-unit" onchange="updateUnitCompare()"><option value="date">Per Tanggal</option><option value="month">Per Bulan</option></select></div>
-      <button class="btn btn-secondary btn-sm" onclick="updateUnitCompare()">🔄 Bandingkan</button>
-    </div>
-  </div>
-  <div class="card" style="margin-bottom:16px">
-    <div class="card-hdr blue">📊 Realisasi Per Unit Kerja</div>
-    <div class="card-body"><div class="chart-wrap"><canvas id="chart-unit"></canvas></div></div>
-  </div>
-  <div class="tbl-wrap">
-    <table id="tbl-unit">
-      <thead>
-        <tr>
-          <th>Unit Kerja</th><th class="num">Pagu Netto</th><th class="num">Realisasi</th><th>%</th>
-          <th id="unit-col1-hdr" class="num" style="display:none">Tgl 1</th>
-          <th id="unit-col2-hdr" class="num" style="display:none">Tgl 2</th>
-          <th id="unit-col3-hdr" class="num" style="display:none">Kenaikan</th>
-          <th>Progress</th>
-        </tr>
-      </thead>
-      <tbody id="tbody-unit"></tbody>
     </table>
   </div>
 </div>
@@ -1470,11 +1431,6 @@ function updateSatkerCompare() {
   const v2 = document.getElementById('cmp-date2-satker').value;
   buildSatkerTable(v1||null, v2||null);
 }
-function updateUnitCompare() {
-  const v1 = document.getElementById('cmp-date1-unit').value;
-  const v2 = document.getElementById('cmp-date2-unit').value;
-  buildUnitTable(v1||null, v2||null);
-}
 function updateTimCompare() {
   const v1 = document.getElementById('cmp-date1-tim').value;
   const v2 = document.getElementById('cmp-date2-tim').value;
@@ -1738,7 +1694,6 @@ function showTab(id) {
   if(id==='t-jb') buildJBChart();
   if(id==='t-kegiatan') buildKegiatanChart();
   if(id==='t-satker') buildSatkerChart();
-  if(id==='t-unit') buildUnitChart();
   if(id==='t-timkerja') buildTimChart();
   if(id==='t-kurvas') buildKurvaS();
   if(id==='t-kpdetail') buildKPDetailTable();
@@ -1753,7 +1708,6 @@ function renderAll() {
   buildJBTable();
   buildKegiatanTable();
   buildSatkerTable();
-  buildUnitTable();
   buildTimTable();
   buildKPDetailTable();
   buildKurvaTable();
@@ -1790,7 +1744,6 @@ function runDashboard() {
   buildJBTable();
   buildKegiatanTable();
   buildSatkerTable();
-  buildUnitTable();
   buildTimTable();
   buildKPDetailTable();
   buildKurvaTable();
