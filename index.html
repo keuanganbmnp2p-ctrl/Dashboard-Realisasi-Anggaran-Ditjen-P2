@@ -1,930 +1,188 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Realisasi Anggaran — Ditjen P2 Kemkes RI</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-
-<!-- GoatCounter Tracking — jangan diubah -->
-<script data-goatcounter="https://ditjenp2kemkes.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dasbor Proyeksi vs Realisasi Anggaran TA 2026 - Ditjen P2</title>
 <style>
-:root{
-  --tq:       #00A19A; --tq-dark:  #007A75; --tq-mid:   #33B8B3; --tq-light: #80D4D1; --tq-pale:  #E0F5F4; --tq-bg:    #F4FAF9;
-  --gr:       #6CC24A; --gr-dark:  #4E9934; --gr-mid:   #8FD66E; --gr-pale:  #EAF7E4;
-  --amber:    #D97706; --amber-pale:#FEF3C7;
-  --red:      #B91C1C; --red-pale: #FEE2E2;
-  --gray-900: #1A1A1A; --gray-700: #444444; --gray-500: #777777; --gray-300: #CCCCCC; --gray-100: #F5F5F3;
-  --white:    #FFFFFF; --border:   #D1EAE8;
-  --font: 'Century Gothic', sans-serif; --mono: 'DM Mono', monospace;
-  --r:    10px; --rl:   14px;
-}
-
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--tq-bg);color:var(--gray-900);font-size:14px;line-height:1.6;min-height:100vh}
-
-th, .mc-label, .mc-val, .ct, .prog-name, .tb-org { font-weight: bold; }
-
-/* TOP BAR */
-.topbar{background:#ffffff;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.tb-left{display:flex;align-items:center;gap:12px}
-.tb-org{font-size:14px;color:var(--tq-dark);letter-spacing:.02em;border-right:1px solid #ddd;padding-right:12px}
-.tb-title{font-size:13px;color:var(--gray-700)}
-.tb-right{font-family:var(--mono);font-size:12px;color:var(--gray-500);white-space:nowrap}
-
-.wrap{max-width:1200px;margin:0 auto;padding:1.5rem 1.5rem 3rem}
-.hero{background:linear-gradient(135deg,var(--tq-dark) 0%,var(--tq) 70%,#00c4bc 100%);border-radius:var(--rl);padding:2rem 2.5rem;color:#fff;margin-bottom:1.5rem;position:relative;overflow:hidden}
-.hero-badge{display:inline-block;background:rgba(108,194,74,.25);color:#c7f0b5;font-size:11px;padding:4px 12px;border-radius:999px;margin-bottom:10px;border:1px solid rgba(108,194,74,.35)}
-.hero-title{font-size:24px;margin-bottom:6px;line-height:1.3;font-weight:bold;}
-.hero-sub{font-size:14px;opacity:.9;margin-bottom:1.5rem}
-.hero-meta{display:flex;gap:1.25rem;flex-wrap:wrap}
-.hero-meta span{font-size:13px;opacity:.9;display:flex;align-items:center;gap:5px}
-
-/* METRICS */
-.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:1.5rem}
-.mc{background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:1.1rem 1rem;position:relative;overflow:hidden}
-.mc::after{content:'';position:absolute;top:0;left:0;width:4px;height:100%}
-.mc-tq::after{background:var(--tq)} .mc-gr::after{background:var(--gr)} .mc-am::after{background:var(--amber)} .mc-rd::after{background:var(--red)} 
-.mc-bl::after{background:#2563EB} 
-.mc-prp::after{background:#7C3AED} 
-
-.mc-label{font-size:11px;color:var(--gray-700);text-transform:uppercase;margin-bottom:6px}
-.mc-val{font-size:19px;font-family:var(--mono);line-height:1.2}
-.mc-sub{font-size:11px;margin-top:4px;color:var(--gray-500)}
-.mc-tq .mc-val{color:var(--tq-dark)} .mc-gr .mc-val{color:var(--gr-dark)} .mc-am .mc-val{color:var(--amber)} .mc-rd .mc-val{color:var(--red)}
-.mc-bl .mc-val{color:#1D4ED8} .mc-prp .mc-val{color:#6D28D9}
-
-/* GRID & CARDS */
-.g2, .g22{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-.g2{grid-template-columns:1.35fr 1fr}
-.card{background:var(--white);border-radius:var(--rl);border:1px solid var(--border);padding:1.25rem 1.5rem}
-
-.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
-.ct{font-size:13px;color:var(--gray-700);text-transform:uppercase;letter-spacing:.06em;margin:0;}
-.btn-download { background: none; border: none; cursor: pointer; font-size: 16px; opacity: 0.6; transition: 0.2s ease; padding: 0 4px; }
-.btn-download:hover { opacity: 1; transform: scale(1.1); }
-
-/* PROG & BARS */
-.prog{margin-bottom:15px}
-.prog-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
-.prog-name{font-size:14px;font-weight:normal;}
-.prog-pct{font-family:var(--mono);font-size:14px;font-weight:bold;}
-.prog-amt{font-size:12px;color:var(--gray-500);margin-bottom:4px}
-.pbar{width:100%;background:var(--gray-100);border-radius:4px;height:8px}
-.pfill{height:8px;border-radius:4px}
-
-/* TABLES */
-.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
-thead th{background:#F0F9F9;padding:10px 12px;text-align:left;font-size:12px;color:var(--gray-700);text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
-tbody td{padding:10px 12px;border-bottom:1px solid #F4FAF9;color:var(--gray-900);font-weight:normal;}
-tbody tr:hover{background:#F4FAF9}
-.tnum, .tpct, .tr{font-family:var(--mono);text-align:right}
-.tnum{font-size:13px}
-.tpct{font-size:13px;font-weight:bold;}
-
-/* KONTRAK INTERACTIVE CARD STYLE */
-.row-clickable { cursor: pointer; transition: background 0.2s ease; }
-.row-clickable:hover { background: var(--tq-pale) !important; }
-.tbl-scroll { max-height: 360px; overflow-y: auto; }
-.tbl-scroll thead th { position: sticky; top: 0; background: #F0F9F9; z-index: 2; }
-
-/* J-TABLE */
-.jtbl{min-width:100%}
-.jtbl td{padding:8px 4px;font-size:13px}
-.jbar{width:60px}
-.mbar{width:100%;background:var(--gray-100);border-radius:3px;height:6px}
-.mfill{height:6px;border-radius:3px}
-
-/* PILLS & MISC */
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:bold}
-.pg{background:var(--gr-pale);color:var(--gr-dark)} .pa{background:var(--amber-pale);color:var(--amber)} .pr{background:var(--red-pale);color:var(--red)}
-.cw{position:relative;width:100%}
-#loadingOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,0.95);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;color:var(--tq-dark)}
-.footer{text-align:center;font-size:12px;color:var(--gray-500);margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);line-height:1.8}
-
-@media(max-width:1024px){ .metrics{grid-template-columns:repeat(3,1fr)} }
-@media(max-width:768px){ .metrics{grid-template-columns:1fr 1fr} .g2,.g22{grid-template-columns:1fr} }
-</style>
-</head>
-<body>
-
-<div id="loadingOverlay">
-  <style>
-    .ld-spin{width:44px;height:44px;border:4px solid #D1EAE8;border-top:4px solid #007A75;border-radius:50%;animation:ldspin .8s linear infinite;margin:0 auto 16px}
-    @keyframes ldspin{to{transform:rotate(360deg)}}
-    .ld-img{width:52px;height:52px;object-fit:contain;margin-bottom:12px;animation:ldpulse 2s ease-in-out infinite}
-    @keyframes ldpulse{0%,100%{opacity:1}50%{opacity:.5}}
-  </style>
-  <img src="https://kemkes.go.id/app_asset/image_content_download/170608421265b0c77488c048.52529672.png" class="ld-img" alt="Kemenkes" onerror="this.style.display='none'">
-  <div class="ld-spin"></div>
-  <div style="font-size:16px;font-weight:700;color:#007A75;margin-bottom:4px">Memuat Dashboard...</div>
-  <div id="ldStatus" style="font-size:13px;color:#555;margin-bottom:4px">⏳ Menghubungi server data Google...</div>
-  <div style="font-size:11px;color:#aaa;margin-top:8px;text-align:center;max-width:300px">Proses ini biasanya selesai dalam 3–10 detik.<br>Jika terlalu lama, klik Coba Lagi.</div>
-</div>
-
-<nav class="topbar">
-  <div class="tb-left">
-    <img src="https://kemkes.go.id/app_asset/image_content_download/170608421265b0c77488c048.52529672.png" alt="Logo Kemenkes" style="height: 36px; width: auto; object-fit: contain;">
-    <span class="tb-org">KEMKES RI</span>
-    <span class="tb-title">Ditjen Penanggulangan Penyakit</span>
-  </div>
-  <div style="display:flex;align-items:center;gap:14px">
-    <!-- Badge Pengunjung -->
-    <div id="visitorBadge" style="display:flex;align-items:center;gap:6px;background:#F4FAF9;border:1px solid #D1EAE8;border-radius:999px;padding:4px 12px;font-size:12px;color:#007A75;font-family:'DM Mono',monospace;cursor:pointer;" title="Total pengunjung dashboard ini" onclick="window.open('https://ditjenp2kemkes.goatcounter.com','_blank')">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#007A75" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      <span id="visitorCount">–</span>
-      <span style="color:#888;font-size:10px">pengunjung</span>
-    </div>
-    <!-- Jam -->
-    <div class="tb-right" id="clock"></div>
-  </div>
-</nav>
-
-<div class="wrap">
-  <div class="hero">
-    <div class="hero-badge">Ditjen Penanggulangan Penyakit &nbsp;·&nbsp; Kode 02405</div>
-    <h1 class="hero-title">Dashboard Realisasi Anggaran</h1>
-    <p class="hero-sub">Direktorat Jenderal Penanggulangan Penyakit — Kementerian Kesehatan RI</p>
-    <div class="hero-meta" id="heroMeta"></div>
-  </div>
-
-  <div class="metrics" id="metricsRow"></div>
-
-  <div class="g2">
-    <div class="card">
-      <div class="card-header">
-        <div class="ct">Realisasi Kumulatif per Bulan</div>
-        <button class="btn-download" onclick="downloadCard(this, 'Grafik_Kumulatif')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-      </div>
-      <div class="cw" style="height:215px"><canvas id="cBulan"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div class="ct">Realisasi per Program</div>
-        <button class="btn-download" onclick="downloadCard(this, 'Realisasi_Program')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-      </div>
-      <div id="progRows"></div>
-    </div>
-  </div>
-
-  <div class="g22">
-    <div class="card">
-      <div class="card-header">
-        <div class="ct">Pagu &amp; Realisasi per Jenis Belanja</div>
-        <button class="btn-download" onclick="downloadCard(this, 'Jenis_Belanja')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-      </div>
-      <div class="tbl-wrap" style="border:none">
-        <table class="jtbl">
-          <thead><tr>
-            <th style="border-bottom:1px solid var(--border)">Jenis Belanja</th>
-            <th class="tr" style="border-bottom:1px solid var(--border)">Pagu (M)</th>
-            <th class="tr" style="border-bottom:1px solid var(--border)">Real (M)</th>
-            <th class="tr" style="border-bottom:1px solid var(--border)">% Serapan</th>
-            <th class="jbar" style="border-bottom:1px solid var(--border)"></th>
-          </tr></thead>
-          <tbody id="jenisTbody"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div class="ct">Realisasi Bulanan (Non-Kumulatif)</div>
-        <button class="btn-download" onclick="downloadCard(this, 'Grafik_Bulanan')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-      </div>
-      <div class="cw" style="height:240px"><canvas id="cBulNon"></canvas></div>
-    </div>
-  </div>
-
-  <div class="g22">
-    <div class="card">
-      <div class="card-header">
-        <div class="ct">Realisasi per Jenis Kewenangan</div>
-        <button class="btn-download" onclick="downloadCard(this, 'Jenis_Kewenangan')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-      </div>
-      <div id="kewenanganRows">Belum ada data kewenangan.</div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <div class="ct">Realisasi per Sumber Dana</div>
-        <button class="btn-download" onclick="downloadCard(this, 'Sumber_Dana')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-      </div>
-      <div id="sumberDanaRows">Belum ada data sumber dana.</div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-header">
-      <div class="ct">Realisasi Per Unit Kerja Kantor Pusat (Detail Sumber Dana)</div>
-      <button class="btn-download" onclick="downloadCard(this, 'Detail_Kantor_Pusat')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-    </div>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr>
-          <th>Unit Kerja</th>
-          <th>Sumber Dana</th>
-          <th class="tr">Pagu (Juta)</th>
-          <th class="tr">Realisasi (Juta)</th>
-          <th class="tr">Out. Kontrak (Juta)</th>
-          <th class="tr">% Serapan</th>
-        </tr></thead>
-        <tbody id="tBodyKPDetail"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-header">
-      <div class="ct">Realisasi Tim Kerja (Pagu Utuh)</div>
-      <button class="btn-download" onclick="downloadCard(this, 'Tim_Kerja')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-    </div>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr>
-          <th>Nama Tim Kerja</th>
-          <th class="tr">Pagu (Juta)</th>
-          <th class="tr">Realisasi (Juta)</th>
-          <th class="tr">Out. Kontrak (Juta)</th>
-          <th class="tr">% Serapan</th>
-        </tr></thead>
-        <tbody id="tBodyTimKerja"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-header">
-      <div class="ct">Monitoring Outstanding Kontrak (Sisa Nilai Pekerjaan)</div>
-      <button class="btn-download" onclick="downloadCard(this, 'Outstanding_Kontrak')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-    </div>
-    <div class="tbl-wrap tbl-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Satker / Unit Kerja</th>
-            <th>Uraian Deskripsi Pekerjaan Kontrak</th>
-            <th style="text-align:center;">Status Progress</th>
-            <th>Tgl Berakhir</th>
-            <th class="tr">Outstanding Sisa Nilai</th>
-          </tr>
-        </thead>
-        <tbody id="tBodyKontrak">
-          </tbody>
-      </table>
-    </div>
-    <p style="font-size:12px;color:var(--gray-500);margin-top:10px;font-weight:normal;">
-      * Tabel di atas otomatis diurutkan dari nilai outstanding terbesar.<br>
-      * Klik pada salah satu baris untuk melihat ringkasan detail data kontrak secara utuh.
-    </p>
-  </div>
-
-  <div class="card" style="margin-bottom:14px">
-    <div class="card-header">
-      <div class="ct">Grafik Persentase Serapan per Satker & Ditjen P2</div>
-      <button class="btn-download" onclick="downloadCard(this, 'Grafik_Serapan_Satker')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-    </div>
-    <div class="cw" style="height:350px"><canvas id="cSatker"></canvas></div>
-  </div>
-
-  <div class="card">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:1rem">
-      <div class="ct" style="margin:0">Realisasi per Satker (Halaman III DIPA)</div>
-      <div style="display:flex; gap:12px; align-items:center;">
-        <select id="fStatus" style="padding:6px;border-radius:4px;border:1px solid #ccc;font-size:13px;font-weight:bold;">
-          <option value="all">Semua Status</option>
-          <option value="baik">✅ Baik (≥90%)</option>
-          <option value="perhatian">⚠️ Perhatian (70–90%)</option>
-          <option value="rendah">🔴 Rendah (&lt;70%)</option>
-        </select>
-        <button class="btn-download" onclick="downloadCard(this, 'Tabel_Satker')" title="Unduh Kartu" data-html2canvas-ignore="true">📥</button>
-      </div>
-    </div>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr>
-          <th style="text-align:center">#</th>
-          <th>Nama Satker</th>
-          <th class="tr">Pagu (Juta)</th>
-          <th class="tr">Blokir (Juta)</th>
-          <th class="tr">Target RPD (Juta)</th> 
-          <th class="tr">Realisasi (Juta)</th>
-          <th class="tr">Deviasi (Juta)</th> 
-          <th class="tr">GAP (%)</th> 
-          <th class="tr">Serapan</th>
-          <th style="text-align:center">Status</th>
-        </tr></thead>
-        <tbody id="tBody"></tbody>
-      </table>
-    </div>
-    <p style="font-size:12px;color:var(--gray-500);margin-top:10px;font-weight:normal;">
-      * % Serapan = Realisasi / (Pagu − Blokir). Deviasi = Realisasi − Target RPD. (Minus = Capaian di bawah Rencana)<br>
-      * GAP (%) = % Serapan dikurangi % RPD terhadap Pagu Efektif.<br>
-      * Parameter Status (target November 2026 = 90%): ✅ <strong>Baik</strong> (≥90%) &nbsp;|&nbsp; ⚠️ <strong>Perhatian</strong> (70–90%) &nbsp;|&nbsp; 🔴 <strong>Rendah</strong> (&lt;70%)
-    </p>
-  </div>
-
-  <div class="footer">
-    <strong style="color:var(--tq-dark)">Dashboard untuk keperluan monitoring internal dan transparansi publik.</strong><br>
-    Dikelola oleh Tim Kerja Keuangan dan BMN Ditjen P2 Kemenkes RI.
-  </div>
-</div>
-
+:root{--bg:#f4f9f9;--card:#fff;--tx:#12302f;--mut:#5b7776;--pri:#0b7a75;--acc:#e8871e;--line:#d6e6e5;--ok:#1a8f4c;--wn:#c98a00;--bad:#c8372d}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1b1b;--card:#152626;--tx:#e3f1f0;--mut:#8fb0ae;--line:#264040;--pri:#2fb5ae}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+header{background:var(--pri);color:#fff;padding:16px 20px}h1{margin:0;font-size:18px}header p{margin:4px 0 0;font-size:12px;opacity:.9}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:3px;flex:1;min-width:150px}
+select,button,input{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--tx)}button{cursor:pointer;background:var(--pri);color:#fff;border:0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.kpi small{color:var(--mut);font-size:11px}.kpi b{display:block;font-size:20px;margin:4px 0}.kpi span{font-size:11px;color:var(--mut)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:11px;color:var(--mut)}th:first-child,td:first-child{text-align:left}td:first-child{position:sticky;left:0;background:var(--card)}tr.tot td{font-weight:bold;border-top:2px solid var(--line)}td.l{cursor:pointer;color:var(--pri);white-space:normal}tr.now td{background:rgba(232,135,30,.14)}
+.b{padding:2px 8px;border-radius:10px;font-size:11px;color:#fff}.ok{background:var(--ok)}.wn{background:var(--wn)}.bad{background:var(--bad)}.na{background:var(--mut)}
+#msg{padding:10px;border-radius:8px;background:#fff6dd;color:#5c4400;margin-bottom:14px;display:none;font-size:12px}
+.lg span{margin-right:14px;font-size:12px}.lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}h2{font-size:14px;margin:0 0 8px}
+</style></head><body>
+<header><h1>Dasbor Proyeksi vs Realisasi Anggaran TA 2026</h1>
+<p>Ditjen P2 Kemenkes RI - realisasi s.d. 30 September dan proyeksi per periode s.d. 31 Desember 2026 <span id="upd"></span></p></header>
+<main>
+<div id="msg"></div>
+<div class="card row">
+<label>Satker<select id="fs"></select></label><label>Kegiatan<select id="fk"></select></label>
+<label>Sumber Dana<select id="fd"></select></label><label>Jenis Belanja<select id="fj"></select></label>
+<button id="rs">Reset</button><button id="rf">Muat ulang</button></div>
+<div class="kpi" id="kpi"></div>
+<div class="card"><h2>Kurva kumulatif (% terhadap pagu)</h2>
+<div class="lg"><span><i style="background:var(--pri)"></i>Proyeksi</span><span><i style="background:var(--acc)"></i>Realisasi</span></div>
+<svg id="ch" viewBox="0 0 900 300" width="100%"></svg></div>
+<div class="card"><h2>Rincian per periode <small style="font-weight:normal;color:var(--mut)">(baris oranye = periode berjalan)</small></h2>
+<div class="tw"><table id="tp"></table></div></div>
+<div class="card"><div class="row" style="margin-bottom:8px"><label style="max-width:220px">Kelompokkan per<select id="gb">
+<option value="sat">Satker</option><option value="keg">Kegiatan</option><option value="sd">Sumber Dana</option><option value="jb">Jenis Belanja</option></select></label>
+<label style="max-width:200px">Tampilan<select id="vw"><option value="sum">Ringkasan</option><option value="wk">Per minggu (periode)</option><option value="mo">Per bulan (Okt-Des)</option></select></label>
+<label style="max-width:230px" id="mtw">Nilai<select id="mt"><option value="proj">Proyeksi per periode</option><option value="real">Realisasi per periode</option><option value="dev">Deviasi (realisasi - proyeksi)</option><option value="projc">Proyeksi kumulatif</option><option value="realc">Realisasi kumulatif</option></select></label>
+<span style="font-size:11px;color:var(--mut)">Klik nama pada tabel untuk memfilter. Tampilan per minggu/bulan dalam Rp juta.</span></div>
+<div class="row" style="margin-bottom:8px">
+<label style="max-width:190px">Cari nama<input id="q" type="search" placeholder="mis. BBKK"></label>
+<label style="max-width:170px">Status<select id="fst"><option value="">Semua status</option><option value="bad">Tertinggal</option><option value="wn">Waspada</option><option value="ok">Sesuai</option><option value="na">Belum ada realisasi</option></select></label>
+<label style="max-width:220px">Filter angka berdasarkan<select id="fmet"><option value="rp">Realisasi terkini (% pagu)</option><option value="pp">Proyeksi 31 Des (% pagu)</option><option value="bp">Real. 30 Sep (% pagu)</option><option value="cap">Capaian vs proyeksi (%)</option></select></label>
+<label style="max-width:90px">Min (%)<input id="fmin" type="number" step="any" placeholder="0"></label>
+<label style="max-width:90px">Maks (%)<input id="fmax" type="number" step="any" placeholder="100"></label>
+<label style="max-width:200px">Urutkan<select id="sor"><option value="pagu">Pagu</option><option value="name">Nama</option><option value="rp">Realisasi terkini (%)</option><option value="pp">Proyeksi 31 Des (%)</option><option value="bp">Real. 30 Sep (%)</option><option value="cap">Capaian vs proyeksi</option><option value="dev">Deviasi (Rp)</option></select></label>
+<label style="max-width:170px">Arah<select id="sdir"><option value="d">Tertinggi dulu</option><option value="a">Terendah dulu</option></select></label>
+<span id="cnt" style="font-size:11px;color:var(--mut)"></span></div>
+<div class="tw"><table id="tb"></table></div></div>
+<p style="font-size:11px;color:var(--mut)">Kumulatif = realisasi s.d. 30 Sep + jumlah periode berjalan. Status (capaian terhadap proyeksi): 100% ke atas Sesuai, 90-99% Waspada, di bawah 90% Tertinggal.</p>
+</main>
 <script>
-const SPREADSHEET_API_URL = "https://script.google.com/macros/s/AKfycbyUAzl_6dpu0xj5-kP0ixEtI67vvJMGjmD7KM1Q6BYlbVeKz8RDSfWoKU5BhLgWfgqE/exec";
-
-let CONFIG = {};
-let bulananData = [], programData = [], jenisData = [], satkerData = [];
-let kewenanganData = [], sumberDanaData = [], timKerjaData = [], kpDetailDanaData = [];
-let kontrakData = []; 
-
-const fmtM = v => (Number(v)/1e9).toFixed(2);
-const fmtJt = v => Math.round(Number(v)/1e6).toLocaleString('id-ID');
-const pct = (r,p) => Number(p)>0 ? +(Number(r)/Number(p)*100).toFixed(2) : 0;
-// % Serapan = Realisasi / (Pagu - Blokir); jika blokir tidak tersedia, fallback ke Pagu
-const pctSerap = (real, pagu, blokir) => {
-  const dasarHitung = Number(pagu) - (Number(blokir)||0);
-  return dasarHitung > 0 ? +(Number(real) / dasarHitung * 100).toFixed(2) : 0;
-};
-
-function colForPct(p){ return p>=90?'#007A75':p>=70?'#D97706':'#B91C1C'; }
-function badgePct(p){
-  if(p>=90) return '<span class="pill pg">✅ Baik</span>';
-  if(p>=70) return '<span class="pill pa">⚠️ Perhatian</span>';
-  return '<span class="pill pr">🔴 Rendah</span>';
+// ===== PENGATURAN =====
+const API_URL = "https://script.google.com/macros/s/AKfycbyYLMIjJQr07WsDomFn8Rja7bgUgH7He3wYfOAkx7YvP7K6OeZpGRLaqnPSmS4E-vi5WA/exec"; // berakhiran /exec
+const AUTO_REFRESH_MS = 5 * 60 * 1000;
+const TH_OK = 100, TH_WN = 90;
+const JB = {51:"51 Belanja Pegawai",52:"52 Belanja Barang",53:"53 Belanja Modal"};
+// =======================
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('id-ID').format(Math.round(n));
+const fm=n=>{const a=Math.abs(n);return a>=1e12?(n/1e12).toFixed(2)+' T':a>=1e9?(n/1e9).toFixed(2)+' M':a>=1e6?(n/1e6).toFixed(1)+' jt':fmt(n)};
+const pc=(a,b)=>b>0?a/b*100:0;
+let D=null,ROWS=[],PER=[];
+function msg(t){const m=$('msg');m.style.display=t?'block':'none';m.textContent=t||''}
+function lab(k,v){return k==='sat'?((D.sat[v]||{}).s||v):k==='jb'?(JB[v]||v):v}
+const rank=v=>v==='RM'?0:v==='PNBP'?1:2;
+function load(refresh){
+  if(/PASTE_URL/.test(API_URL)){msg('API_URL belum diisi. Tempel URL Web App Apps Script pada bagian PENGATURAN di index.html.');return}
+  fetch(API_URL+(refresh?'?refresh=1':'')).then(r=>r.json()).then(j=>{
+    if(!j.ok)throw new Error(j.error||'Respons tidak valid');
+    D=j;ROWS=j.rows;PER=j.periods;
+    const n=ROWS.filter(x=>x.p.some(v=>v>0)).length,t=[];
+    if(n<ROWS.length)t.push('Proyeksi baru terisi pada '+n+' dari '+ROWS.length+' baris.');
+    if(!j.hasReal)t.push('Sheet "Realisasi" belum ada/terbaca, garis realisasi belum tampil.');
+    msg(t.join(' '));
+    $('upd').textContent=' | Data diambil: '+new Date(j.generated).toLocaleString('id-ID');
+    init();
+  }).catch(e=>msg('Gagal memuat data: '+e.message))
 }
-
-setInterval(() => {
-  const n = new Date();
-  document.getElementById('clock').textContent = n.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) + '  ' + n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-}, 1000);
-
-async function downloadCard(button, filename) {
-  const cardElement = button.closest('.card');
-  const originalText = button.innerHTML;
-  button.innerHTML = '⏳';
-  
-  try {
-    const canvas = await html2canvas(cardElement, {
-      scale: 2,
-      backgroundColor: '#ffffff'
-    });
-    
-    const link = document.createElement('a');
-    const dateStr = new Date().toISOString().slice(0,10);
-    link.download = `${filename}_${dateStr}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  } catch (err) {
-    console.error("Gagal mengunduh gambar kartu:", err);
-    alert("Terjadi kesalahan saat memproses gambar.");
-  } finally {
-    button.innerHTML = originalText;
-  }
+function init(){
+  const keep={fs:$('fs').value,fk:$('fk').value,fd:$('fd').value,fj:$('fj').value};
+  const f={fs:'sat',fk:'keg',fd:'sd',fj:'jb'},T={fs:'Semua satker',fk:'Semua kegiatan',fd:'Semua sumber dana',fj:'Semua jenis belanja'};
+  for(const id in f){const k=f[id];let vs=[...new Set(ROWS.map(x=>x[k]))];
+    vs=k==='sd'?vs.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b)):vs.sort((a,b)=>lab(k,a).localeCompare(lab(k,b)));
+    $(id).innerHTML='<option value="">'+T[id]+'</option>'+vs.map(v=>'<option value="'+v+'">'+lab(k,v)+'</option>').join('');
+    if(vs.includes(keep[id]))$(id).value=keep[id]}
+  render();
 }
-
-// ── Fetch dengan timeout & retry ──
-function setLoadingStatus(msg){const el=document.getElementById('ldStatus');if(el)el.textContent=msg;}
-
-async function fetchWithTimeout(url,ms=12000){
-  const ctrl=new AbortController();
-  const t=setTimeout(()=>ctrl.abort(),ms);
-  try{const r=await fetch(url,{signal:ctrl.signal});clearTimeout(t);return r;}
-  catch(e){clearTimeout(t);throw e;}
+function agg(rs){
+  const n=PER.length,o={pagu:0,base:0,p:Array(n).fill(0),r:Array(n).fill(0),has:Array(n).fill(false),last:-1};
+  rs.forEach(x=>{o.pagu+=x.pagu;o.base+=x.base;x.p.forEach((v,i)=>o.p[i]+=v);
+    if(x.r)x.r.forEach((v,i)=>{if(v!=null){o.r[i]+=v;o.has[i]=true;if(i>o.last)o.last=i}})});
+  o.pc=[o.base];o.rc=[o.base];
+  for(let i=0;i<n;i++){o.pc.push(o.pc[i]+o.p[i]);o.rc.push(i<=o.last?o.rc[i]+o.r[i]:null)}
+  return o;
 }
-
-// Cache 30 menit di localStorage
-const CACHE_KEY='ditjenp2_cache_v1';
-function saveCache(d){try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),d}));}catch(e){}}
-function loadCache(){
-  try{
-    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
-    if(c&&Date.now()-c.ts<30*60*1000)return c.d;
-  }catch(e){}
-  return null;
+function filt(){const g={sat:$('fs').value,keg:$('fk').value,sd:$('fd').value,jb:$('fj').value};
+  return ROWS.filter(x=>Object.keys(g).every(k=>!g[k]||x[k]===g[k]))}
+function render(){
+  const rs=filt(),A=agg(rs),n=PER.length,L=A.last+1,rl=A.last>=0?A.rc[L]:null;
+  $('kpi').innerHTML=[
+    ['Pagu total',fm(A.pagu),fmt(A.pagu)],
+    ['Realisasi s.d. 30 Sep',fm(A.base),pc(A.base,A.pagu).toFixed(1)+'% dari pagu'],
+    ['Proyeksi s.d. 31 Des',fm(A.pc[n]),pc(A.pc[n],A.pagu).toFixed(1)+'% dari pagu'],
+    ['Realisasi terkini',rl==null?'-':fm(rl),rl==null?'Belum ada data periode':pc(rl,A.pagu).toFixed(1)+'% | s.d. '+PER[A.last].l],
+    ['Capaian vs proyeksi',rl==null?'-':pc(rl,A.pc[L]).toFixed(1)+'%','Pada periode terakhir terisi'],
+    ['Potensi tidak terserap',fm(A.pagu-A.pc[n]),pc(A.pagu-A.pc[n],A.pagu).toFixed(1)+'% dari pagu']
+  ].map(k=>'<div><small>'+k[0]+'</small><b>'+k[1]+'</b><span>'+k[2]+'</span></div>').join('');
+  chart(A);periodTable(A);groupTable(rs);
 }
-
-function applyData(data){
-  const cfg=data.config||{};
-  CONFIG={
-    tanggalData:cfg.tanggalData||'-',nomorRevisi:Number(cfg.nomorRevisi)||0,
-    jumlahSatker:Number(cfg.jumlahSatker)||0,totalPagu:Number(cfg.totalPagu)||0,
-    totalBlokir:Number(cfg.totalBlokir)||0,totalReal:Number(cfg.totalReal)||0,
-    targetBulan: 90, // Target November 2026 = 90% (dari Pagu - Blokir)
-    rankingEselon:cfg.rankingEselon||'-'
-  };
-  bulananData=data.bulanan||[];programData=data.program||[];
-  jenisData=data.jenis||[];satkerData=data.satker||[];
-  kewenanganData=data.kewenangan||[];sumberDanaData=data.sumberDana||[];
-  timKerjaData=data.timKerja||[];kpDetailDanaData=data.kpDetailDana||[];
-  kontrakData=data.kontrak||[];
+function chart(A){
+  const n=PER.length,W=900,H=300,m={l:46,r:16,t:22,b:62},w=W-m.l-m.r,h=H-m.t-m.b;
+  const ps=A.pc.map(v=>pc(v,A.pagu)),rr=A.rc.map(v=>v==null?null:pc(v,A.pagu));
+  const mx=Math.max(10,Math.ceil(Math.max(...ps,...rr.filter(v=>v!=null))/10)*10);
+  const X=i=>m.l+i*w/n,Y=v=>m.t+h-v/mx*h;let s='';
+  for(let g=0;g<=5;g++){const v=mx*g/5;s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(m.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+v.toFixed(0)+'%</text>'}
+  ['30 Sep'].concat(PER.map(p=>p.l)).forEach((t,i)=>{s+='<text transform="translate('+X(i)+','+(H-m.b+14)+') rotate(-35)" text-anchor="end" font-size="10" fill="var(--mut)">'+t+'</text>'});
+  const line=(a,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+a.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean).join(' ')+'"/>'+
+    a.map((v,i)=>v==null?'':'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+c+'"><title>'+(i?PER[i-1].l:'30 Sep')+': '+v.toFixed(1)+'%</title></circle>').join('');
+  let lb='';
+  const T=(i,v,c,up)=>'<text x="'+(i===n?X(i)+4:X(i))+'" y="'+(Y(v)+(up?-8:16))+'" text-anchor="'+(i===n?'end':'middle')+'" font-size="10.5" font-weight="600" fill="'+c+'" stroke="var(--card)" stroke-width="3" paint-order="stroke">'+v.toFixed(1)+'%</text>';
+  ps.forEach((p,i)=>{const r=rr[i];
+    if(r==null||i===0){lb+=T(i,p,'var(--pri)',true);return}
+    if(r>=p){lb+=T(i,r,'var(--acc)',true)+T(i,p,'var(--pri)',false)}
+    else{lb+=T(i,p,'var(--pri)',true)+T(i,r,'var(--acc)',false)}});
+  $('ch').innerHTML=s+line(ps,'var(--pri)')+line(rr,'var(--acc)')+lb;
 }
-
-function showToast(msg){
-  const t=document.createElement('div');
-  t.textContent=msg;
-  t.style.cssText='position:fixed;bottom:20px;right:20px;background:#007A75;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:opacity .4s;';
-  document.body.appendChild(t);
-  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),400);},3000);
+function stat(cap){return cap==null?['na','-']:cap>=TH_OK?['ok','Sesuai']:cap>=TH_WN?['wn','Waspada']:['bad','Tertinggal']}
+function periodTable(A){
+  const today=new Date().toISOString().slice(0,10),cur=PER.findIndex(p=>p.e>=today);
+  let h='<tr><th>Periode</th><th>Proyeksi periode</th><th>Proyeksi kumulatif</th><th>% pagu</th><th>Realisasi periode</th><th>Realisasi kumulatif</th><th>% pagu</th><th>Deviasi kumulatif</th><th>Status</th></tr>';
+  PER.forEach((p,i)=>{const has=A.has[i],rc=i<=A.last?A.rc[i+1]:null,cap=rc==null?null:pc(rc,A.pc[i+1]),st=stat(cap);
+    h+='<tr'+(i===cur?' class="now"':'')+'><td>'+p.l+'</td><td>'+fmt(A.p[i])+'</td><td>'+fmt(A.pc[i+1])+'</td><td>'+pc(A.pc[i+1],A.pagu).toFixed(1)+'</td><td>'+(has?fmt(A.r[i]):'-')+'</td><td>'+(rc==null?'-':fmt(rc))+'</td><td>'+(rc==null?'-':pc(rc,A.pagu).toFixed(1))+'</td><td>'+(rc==null?'-':fmt(rc-A.pc[i+1]))+'</td><td><span class="b '+st[0]+'">'+st[1]+'</span></td></tr>'});
+  $('tp').innerHTML=h;
 }
-
-function showError(err){
-  let penyebab=err.message,solusi='',langkah='';
-  if(err.name==='AbortError'){
-    penyebab='Server Google Apps Script tidak merespons (timeout).';
-    solusi='Cold start — server Google "tidur" jika lama tidak dipakai.';
-    langkah='Klik "Coba Lagi" — biasanya percobaan ke-2 langsung berhasil.';
-  }else if(err.isHtml){
-    penyebab='Google Apps Script mengembalikan halaman HTML bukan data JSON.';
-    solusi='Apps Script perlu di-deploy ulang.';
-    langkah='Buka script.google.com → Deploy → pastikan akses: <strong>Anyone</strong>.';
-  }else if(err.message&&(err.message.includes('Failed to fetch')||err.message.includes('NetworkError'))){
-    penyebab='Tidak dapat terhubung ke internet.';
-    langkah='Periksa koneksi lalu klik "Coba Lagi".';
-  }
-  document.getElementById('loadingOverlay').innerHTML=`
-    <div style="text-align:center;padding:24px;max-width:480px;margin:0 auto">
-      <div style="font-size:44px;margin-bottom:12px">⚠️</div>
-      <div style="color:#B91C1C;font-size:17px;font-weight:700;margin-bottom:12px">Gagal Memuat Data Dashboard</div>
-      <div style="background:#FEE2E2;border-radius:10px;padding:12px;text-align:left;margin-bottom:10px;font-size:13px">
-        <strong>Penyebab:</strong> ${penyebab}</div>
-      ${solusi?`<div style="background:#FEF3C7;border-radius:10px;padding:10px;text-align:left;margin-bottom:10px;font-size:12px">
-        💡 <strong>Penjelasan:</strong> ${solusi}</div>`:''}
-      ${langkah?`<div style="background:#E0F5F4;border-radius:10px;padding:10px;text-align:left;margin-bottom:14px;font-size:12px;color:#007A75">
-        🔧 <strong>Langkah:</strong> ${langkah}</div>`:''}
-      <div style="display:flex;gap:10px;justify-content:center">
-        <button onclick="location.reload()" style="background:#007A75;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">🔄 Coba Lagi</button>
-        <button onclick="document.getElementById('loadingOverlay').style.display='none'" style="background:#F3F4F6;color:#555;border:none;border-radius:8px;padding:10px 16px;font-size:13px;cursor:pointer">Tampilkan Kosong</button>
-      </div>
-    </div>`;
+function groupTable(rs){
+  const k=$('gb').value,G={};rs.forEach(x=>(G[x[k]]=G[x[k]]||[]).push(x));
+  const n=PER.length;
+  let rows=Object.keys(G).map(v=>{const a=agg(G[v]),L=a.last+1,rl=a.last>=0?a.rc[L]:null,cap=rl==null?null:pc(rl,a.pc[L]);
+    return {v,a,name:lab(k,v),bp:pc(a.base,a.pagu),pp:pc(a.pc[n],a.pagu),rp:rl==null?null:pc(rl,a.pagu),cap,dev:rl==null?null:rl-a.pc[L],st:stat(cap)[0],rs:G[v]}});
+  const total=rows.length,q=$('q').value.trim().toLowerCase(),fs=$('fst').value,fm_=$('fmet').value,mn=$('fmin').value,mx=$('fmax').value;
+  rows=rows.filter(r=>{
+    if(q&&!r.name.toLowerCase().includes(q))return false;
+    if(fs&&r.st!==fs)return false;
+    if(mn!==''||mx!==''){const x=r[fm_];if(x==null)return false;if(mn!==''&&x<parseFloat(mn))return false;if(mx!==''&&x>parseFloat(mx))return false}
+    return true});
+  const key=$('sor').value,dir=$('sdir').value==='a'?1:-1;
+  rows.sort((x,y)=>{if(key==='name')return dir*-1*x.name.localeCompare(y.name,'id');
+    const xv=key==='pagu'?x.a.pagu:x[key],yv=key==='pagu'?y.a.pagu:y[key];
+    if(xv==null&&yv==null)return 0;if(xv==null)return 1;if(yv==null)return -1;return dir*(xv-yv)});
+  $('cnt').textContent='Menampilkan '+rows.length+' dari '+total;
+  rs=[].concat.apply([],rows.map(r=>r.rs));
+  const vw=$('vw').value;$('mtw').style.display=vw==='sum'?'none':'';
+  const hd=$('gb').selectedOptions[0].text;
+  if(vw!=='sum'){gridTable(rows,agg(rs),hd,vw,$('mt').value,k);return}
+  $('tb').innerHTML='<tr><th>'+hd+'</th><th>Pagu</th><th>Real. 30 Sep (%)</th><th>Proyeksi 31 Des (%)</th><th>Real. terkini (%)</th><th>Deviasi (Rp)</th><th>Capaian vs proyeksi</th><th>Status</th></tr>'+
+  rows.map(({v,a})=>{const L=a.last+1,rl=a.last>=0?a.rc[L]:null,cap=rl==null?null:pc(rl,a.pc[L]),st=stat(cap);
+    return '<tr><td class="l" data-v="'+v+'">'+lab(k,v)+'</td><td>'+fm(a.pagu)+'</td><td>'+pc(a.base,a.pagu).toFixed(1)+'</td><td>'+pc(a.pc[n],a.pagu).toFixed(1)+'</td><td>'+(rl==null?'-':pc(rl,a.pagu).toFixed(1))+'</td><td>'+(rl==null?'-':fmt(rl-a.pc[L]))+'</td><td>'+(cap==null?'-':cap.toFixed(1)+'%')+'</td><td><span class="b '+st[0]+'">'+st[1]+'</span></td></tr>'}).join('');
 }
-
-async function fetchDanTampilkan(isRetry=false){
-  try{
-    setLoadingStatus(isRetry?'⏳ Mengambil data (1/2)...':'🔄 Mencoba ulang (2/2)...');
-    const r=await fetchWithTimeout(SPREADSHEET_API_URL,isRetry?12000:15000);
-    const txt=await r.text();
-    if(txt.trim().startsWith('<'))throw Object.assign(new Error('HTML'),{isHtml:true});
-    const data=JSON.parse(txt);
-    saveCache(data);applyData(data);
-    document.getElementById('loadingOverlay').style.display='none';
-    initDashboard();
-    showToast('✅ Data berhasil dimuat');
-  }catch(err){
-    if(isRetry){
-      setLoadingStatus('⚠️ Lambat, mencoba ulang...');
-      await new Promise(res=>setTimeout(res,1500));
-      return fetchDanTampilkan(false);
-    }
-    showError(err);
-  }
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function gridCols(vw){
+  if(vw==='wk')return PER.map((p,i)=>({l:p.l,idx:[i]}));
+  const M={};PER.forEach((p,i)=>{const m=parseInt(p.e.slice(5,7),10)-1;(M[m]=M[m]||{l:BLN[m]+' 2026',idx:[]}).idx.push(i)});
+  return Object.keys(M).sort((x,y)=>x-y).map(m=>M[m]);
 }
-
-async function sinkronisasiData(){
-  const cached=loadCache();
-  if(cached){
-    setLoadingStatus('📦 Menampilkan data tersimpan...');
-    applyData(cached);
-    document.getElementById('loadingOverlay').style.display='none';
-    initDashboard();
-    // refresh background
-    setTimeout(async()=>{
-      try{
-        const r=await fetchWithTimeout(SPREADSHEET_API_URL,15000);
-        const txt=await r.text();
-        if(txt.trim().startsWith('<'))return;
-        const data=JSON.parse(txt);
-        saveCache(data);applyData(data);initDashboard();
-        showToast('✅ Data diperbarui');
-      }catch(e){console.warn('Background refresh:',e.message);}
-    },100);
-    return;
-  }
-  await fetchDanTampilkan(true);
+function gval(a,idx,mt){
+  const f=idx.filter(i=>a.has[i]),sum=(arr,key)=>arr.reduce((t,i)=>t+a[key][i],0);
+  if(mt==='proj')return sum(idx,'p');
+  if(mt==='real')return f.length?sum(f,'r'):null;
+  if(mt==='dev')return f.length?sum(f,'r')-sum(f,'p'):null;
+  if(mt==='projc')return a.pc[idx[idx.length-1]+1];
+  const ok=idx.filter(i=>i<=a.last);return ok.length?a.rc[ok[ok.length-1]+1]:null;
 }
-
-function initDashboard() {
-  // % Serapan Ditjen = Real / (Pagu - Blokir)
-  const paguEfektif = CONFIG.totalPagu - (CONFIG.totalBlokir || 0);
-  const pctReal = paguEfektif > 0 ? +(CONFIG.totalReal / paguEfektif * 100).toFixed(2) : 0;
-  const sisa = CONFIG.totalPagu - CONFIG.totalReal;
-  const deviasi = (pctReal - CONFIG.targetBulan).toFixed(2);
-  const devText = deviasi >= 0 ? '+' + deviasi : deviasi;
-  const devColor = deviasi >= 0 ? 'var(--gr-dark)' : 'var(--red)';
-
-  // Normalisasi satuan sisaKontrak (GAS kadang kirim rupiah, kadang juta)
-  if (kontrakData.length > 0) {
-    const vals = kontrakData.map(d => Number(d.sisaKontrak)||0).filter(v => v > 0);
-    if (vals.length > 0) {
-      const sorted = vals.slice().sort((a,b) => a-b);
-      const median = sorted[Math.floor(sorted.length / 2)];
-      if (median > 0 && median < 1e6) {
-        // Satuan juta — konversi ke rupiah penuh
-        kontrakData = kontrakData.map(d => ({...d, sisaKontrak: (Number(d.sisaKontrak)||0) * 1e6}));
-      }
-    }
-  }
-  kontrakData.sort((a, b) => (Number(b.sisaKontrak) || 0) - (Number(a.sisaKontrak) || 0));
-
-  const totalOutstanding = kontrakData.reduce((sum, item) => sum + (Number(item.sisaKontrak) || 0), 0);
-
-  // Real + Outstanding Kontrak (keduanya rupiah penuh)
-  const realPlusOk = CONFIG.totalReal + totalOutstanding;
-  const pctRealOk = paguEfektif > 0 ? +(realPlusOk / paguEfektif * 100).toFixed(2) : 0;
-
-  document.getElementById('heroMeta').innerHTML = `
-    <span>Data per ${CONFIG.tanggalData}</span>
-    <span>Revisi DIPA ke-${CONFIG.nomorRevisi}</span>
-    <span>Sumber: ADK My Intress Kemenkeu</span>
-  `;
-
-  document.getElementById('metricsRow').innerHTML=`
-    <div class="mc mc-tq">
-      <div class="mc-label">Total Pagu DIPA</div>
-      <div class="mc-val">Rp ${fmtM(CONFIG.totalPagu)} M</div>
-      <div class="mc-sub">Pagu Efektif: Rp ${fmtM(paguEfektif)} M (setelah blokir Rp ${fmtM(CONFIG.totalBlokir)} M)</div>
-    </div>
-    <div class="mc mc-gr">
-      <div class="mc-label">Total Realisasi</div>
-      <div class="mc-val">Rp ${fmtM(CONFIG.totalReal)} M</div>
-      <div class="mc-sub" style="color:var(--gr-dark)">${pctReal.toFixed(2)}% dari Pagu Efektif</div>
-      <hr style="border: 0; border-top: 1px dashed var(--gr-mid); margin: 8px 0 4px;">
-      <div class="mc-label" style="font-size: 10px;">Real + OK</div>
-      <div class="mc-val" style="font-size: 15px;">Rp ${fmtM(realPlusOk)} M</div>
-      <div class="mc-sub" style="color:var(--gr-dark)">${pctRealOk.toFixed(2)}% dari Pagu Efektif</div>
-    </div>
-    <div class="mc mc-am">
-      <div class="mc-label">Sisa Anggaran</div>
-      <div class="mc-val">Rp ${fmtM(sisa)} M</div>
-      <div class="mc-sub">${(100-pctReal).toFixed(2)}% belum terserap</div>
-    </div>
-    <div class="mc mc-prp">
-      <div class="mc-label">Outstanding Kontrak</div>
-      <div class="mc-val">Rp ${fmtM(totalOutstanding)} M</div>
-      <div class="mc-sub" style="color:#6D28D9; font-weight:bold;">Sisa Nilai Komitmen Pekerjaan</div>
-    </div>
-    <div class="mc mc-rd">
-      <div class="mc-label">Target November 2026</div>
-      <div class="mc-val">${CONFIG.targetBulan.toFixed(2)}%</div>
-      <div class="mc-sub" style="color:${devColor};">Deviasi: ${devText}% terhadap target</div>
-    </div>
-    <div class="mc mc-bl">
-      <div class="mc-label">Peringkat Eselon I</div>
-      <div class="mc-val">#${CONFIG.rankingEselon}</div>
-      <div class="mc-sub" style="color:#2563EB; font-weight:bold;">Tingkat Kemenkes RI</div>
-    </div>`;
-
-  document.getElementById('progRows').innerHTML = programData.map(p => {
-    const pc = pct(p.real, p.pagu); const col = colForPct(pc);
-    return `<div class="prog">
-      <div class="prog-head"><span class="prog-name">${p.nama}</span><span class="prog-pct" style="color:${col}">${pc.toFixed(2)}%</span></div>
-      <div class="prog-amt">Real: Rp ${fmtM(p.real)} M / Pagu: Rp ${fmtM(p.pagu)} M</div>
-      <div class="pbar"><div class="pfill" style="width:${Math.min(pc,100)}%;background:${col}"></div></div>
-    </div>`;
-  }).join('') || '<p style="font-size:12px;color:#999;font-weight:normal;">Belum ada data program.</p>';
-
-  if(jenisData.length > 0) {
-    document.getElementById('jenisTbody').innerHTML = jenisData.map(d => {
-      const pc = pct(d.real, d.pagu); const col = colForPct(pc);
-      return `<tr>
-        <td>${d.nama||'-'}</td>
-        <td class="tnum">${fmtM(d.pagu)}</td>
-        <td class="tnum" style="color:${col}; font-weight:bold;">${fmtM(d.real)}</td>
-        <td class="tpct" style="color:${col};">${pc.toFixed(2)}%</td>
-        <td class="jbar"><div class="mbar"><div class="mfill" style="width:${Math.min(pc,100)}%;background:${col}"></div></div></td>
-      </tr>`;
-    }).join('');
-  } else {
-    document.getElementById('jenisTbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;font-weight:normal;">Belum ada data jenis belanja.</td></tr>';
-  }
-
-  if(kewenanganData.length > 0) {
-    document.getElementById('kewenanganRows').innerHTML = kewenanganData.map(d => {
-      const pc = pct(d.real, d.pagu); const col = colForPct(pc);
-      return `<div class="prog">
-        <div class="prog-head"><span class="prog-name">${d.nama}</span><span class="prog-pct" style="color:${col}">${pc.toFixed(2)}%</span></div>
-        <div class="prog-amt">Real: Rp ${fmtM(d.real)} M / Pagu: Rp ${fmtM(d.pagu)} M</div>
-        <div class="pbar"><div class="pfill" style="width:${Math.min(pc,100)}%;background:${col}"></div></div>
-      </div>`;
-    }).join('');
-  }
-
-  if(sumberDanaData.length > 0) {
-    document.getElementById('sumberDanaRows').innerHTML = sumberDanaData.map(d => {
-      const pc = pct(d.real, d.pagu); const col = colForPct(pc);
-      return `<div class="prog">
-        <div class="prog-head"><span class="prog-name">${d.nama}</span><span class="prog-pct" style="color:${col}">${pc.toFixed(2)}%</span></div>
-        <div class="prog-amt">Real: Rp ${fmtM(d.real)} M / Pagu: Rp ${fmtM(d.pagu)} M</div>
-        <div class="pbar"><div class="pfill" style="width:${Math.min(pc,100)}%;background:${col}"></div></div>
-      </div>`;
-    }).join('');
-  }
-
-  if(kpDetailDanaData.length > 0) {
-    const groupsObj = {};
-    kpDetailDanaData.forEach(d => {
-      const unit = d.unit_kerja || 'Tanpa Nama Unit';
-      if (!groupsObj[unit]) {
-        groupsObj[unit] = { items: [], subPagu: 0, subReal: 0, subOk: 0, subBlokir: 0 };
-      }
-      groupsObj[unit].items.push(d);
-      groupsObj[unit].subPagu += Number(d.pagu) || 0;
-      groupsObj[unit].subReal += Number(d.real) || 0;
-      groupsObj[unit].subOk += Number(d.ok) || 0;
-      groupsObj[unit].subBlokir += Number(d.blokir) || 0;
-    });
-    
-    const sortedGroupsArr = Object.keys(groupsObj).map(unit => ({
-      unitName: unit,
-      items: groupsObj[unit].items,
-      subPagu: groupsObj[unit].subPagu,
-      subReal: groupsObj[unit].subReal,
-      subOk: groupsObj[unit].subOk,
-      subBlokir: groupsObj[unit].subBlokir,
-      subPct: pctSerap(groupsObj[unit].subReal, groupsObj[unit].subPagu, groupsObj[unit].subBlokir)
-    })).sort((a, b) => b.subPct - a.subPct);
-    
-    let htmlKPDetail = '';
-    sortedGroupsArr.forEach(group => {
-      group.items.forEach(d => {
-        const pg = Number(d.pagu)||0;
-        const rl = Number(d.real)||0;
-        const ok = Number(d.ok)||0;
-        const blk = Number(d.blokir)||0;
-        const pc = pctSerap(rl, pg, blk);
-        
-        htmlKPDetail += `<tr>
-          <td>${d.unit_kerja||'-'}</td>
-          <td>${d.sumber_dana||'-'}</td>
-          <td class="tnum">${fmtJt(pg)}</td>
-          <td class="tnum" style="color:var(--gr-dark); font-weight:bold;">${fmtJt(rl)}</td>
-          <td class="tnum" style="color:var(--amber)">${fmtJt(ok)}</td>
-          <td class="tpct" style="color:${colForPct(pc)}">${pc.toFixed(2)}%</td>
-        </tr>`;
-      });
-      
-      htmlKPDetail += `<tr style="background: var(--tq-pale); border-bottom: 2px solid var(--tq-light);">
-        <td colspan="2" style="color: var(--tq-dark); text-transform: uppercase; font-weight:bold;">↳ TOTAL SUB-UNIT: ${group.unitName}</td>
-        <td class="tnum" style="border-top: 1px solid var(--tq-light); font-weight: bold;">${fmtJt(group.subPagu)}</td>
-        <td class="tnum" style="color:var(--gr-dark); border-top: 1px solid var(--tq-light); font-weight: bold;">${fmtJt(group.subReal)}</td>
-        <td class="tnum" style="color:var(--amber); border-top: 1px solid var(--tq-light); font-weight: bold;">${fmtJt(group.subOk)}</td>
-        <td class="tpct" style="color:${colForPct(group.subPct)}; border-top: 1px solid var(--tq-light); font-weight: bold;">${group.subPct.toFixed(2)}%</td>
-      </tr>`;
-    });
-    document.getElementById('tBodyKPDetail').innerHTML = htmlKPDetail;
-  } else {
-    document.getElementById('tBodyKPDetail').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;font-weight:normal;">Belum ada data detail Kantor Pusat.</td></tr>';
-  }
-
-  if(timKerjaData.length > 0) {
-    const sortedTimKerjaData = [...timKerjaData].sort((a, b) => {
-      let pctA = pctSerap(Number(a.real)||0, Number(a.pagu)||0, Number(a.blokir)||0);
-      let pctB = pctSerap(Number(b.real)||0, Number(b.pagu)||0, Number(b.blokir)||0);
-      return pctB - pctA;
-    });
-
-    document.getElementById('tBodyTimKerja').innerHTML = sortedTimKerjaData.map(d => {
-      let pg = Number(d.pagu)||0, rl = Number(d.real)||0, ok = Number(d.ok)||0, blk = Number(d.blokir)||0, pcUtuh = pctSerap(rl, pg, blk);
-      return `<tr>
-        <td>${d.nama||'-'}</td>
-        <td class="tnum" style="background:#F4FAF9;">${fmtJt(pg)}</td>
-        <td class="tnum" style="color:var(--gr-dark); font-weight:bold;">${fmtJt(rl)}</td>
-        <td class="tnum" style="color:var(--amber)">${fmtJt(ok)}</td>
-        <td class="tpct" style="color:${colForPct(pcUtuh)}">${pcUtuh.toFixed(2)}%</td>
-      </tr>`;
-    }).join('');
-  } else {
-    document.getElementById('tBodyTimKerja').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;font-weight:normal;">Belum ada data Tim Kerja.</td></tr>';
-  }
-
-  function renderKontrakTabel() {
-    const tbody = document.getElementById('tBodyKontrak');
-    if (!kontrakData || kontrakData.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;font-weight:normal;">Belum ada data monitoring kontrak.</td></tr>';
-      return;
-    }
-
-    tbody.innerHTML = kontrakData.map(d => {
-      let statusBadge = '';
-      const stat = d.status ? String(d.status).toUpperCase() : '';
-      
-      if (stat.includes('BELUM SELESAI')) {
-         statusBadge = `<span class="pill pa">⚠️ ${d.status}</span>`;
-      } else if (stat.includes('SELESAI')) {
-         statusBadge = `<span class="pill pg">✅ ${d.status}</span>`;
-      } else {
-         statusBadge = `<span class="pill pr">🔴 ${d.status}</span>`;
-      }
-
-      const rpSisa = Number(d.sisaKontrak || 0).toLocaleString('id-ID');
-      const safeSatker = (d.satker || '-').replace(/'/g, "\'");
-      const safeUraian = (d.uraian || '-').replace(/'/g, "\'");
-      
-      const alertMsg = `DETAIL PROFIL KONTRAK:\n\n🏢 Satker / Unit:\n${safeSatker}\n\n📄 Uraian Pekerjaan:\n${safeUraian}\n\n⏱️ Tanggal Selesai:\n${d.tglSelesai || '-'}\n\n📌 Status Progress:\n${d.status || '-'}\n\n💰 Sisa Nilai Kontrak (Outstanding):\nRp ${rpSisa}`;
-
-      return `<tr class="row-clickable" onclick="alert('${alertMsg}')">
-        <td style="font-size:12px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${d.satker}">${d.satker || '-'}</td>
-        <td style="font-weight:bold; font-size:12px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${d.uraian}">${d.uraian || '-'}</td>
-        <td style="text-align:center;">${statusBadge}</td>
-        <td style="font-size:12px; white-space: nowrap;">${d.tglSelesai || '-'}</td>
-        <td class="tnum" style="color:var(--amber); font-weight:bold; white-space: nowrap;">${fmtJt(d.sisaKontrak || 0)} Jt</td>
-      </tr>`;
-    }).join('');
-  }
-
-  renderKontrakTabel();
-
-  let kumulatifArr = [], nonKumulatifArr = [], currentSum = 0;
-  
-  bulananData.forEach(d => {
-    let val = Number(d.real) || 0;
-    currentSum += val;
-    kumulatifArr.push(+(currentSum / 1e9).toFixed(2));
-    nonKumulatifArr.push(+(val / 1e9).toFixed(2));
-  });
-
-  const idealPer12 = bulananData.map((_,i)=>+((CONFIG.totalPagu*(CONFIG.targetBulan/100)/(12))*(i+1)/1e9).toFixed(1));
-
-  if(document.getElementById('cBulan') && bulananData.length > 0) {
-    new Chart(document.getElementById('cBulan'), {
-      data: {
-        labels: bulananData.map(d=>d.bln),
-        datasets: [
-          {type:'bar', label:'Realisasi Kumulatif', data:kumulatifArr, backgroundColor:'rgba(0,161,154,.72)', borderRadius:5, order:2},
-          {type:'line', label:'Target Ideal', data:idealPer12, borderColor:'#D97706', borderDash:[6,4], borderWidth:2, pointRadius:4, pointBackgroundColor:'#D97706', backgroundColor:'transparent', tension:.35, order:1}
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: 'bold', family: 'Century Gothic' } } } },
-        scales: { x: { grid: { display: false }, ticks: { font: { weight: 'bold', family: 'Century Gothic' } } }, y: { grid: { color: '#eee' }, ticks: { callback: v => v + ' M', font: { size: 11, weight: 'bold', family: 'Century Gothic' } } } }
-      }
-    });
-  }
-
-  if(document.getElementById('cBulNon') && bulananData.length > 0) {
-    new Chart(document.getElementById('cBulNon'), {
-      type: 'bar',
-      data: {
-        labels: bulananData.map(d=>d.bln),
-        datasets: [{ label: 'Realisasi Bulanan', data: nonKumulatifArr, backgroundColor: '#8FD66E', borderRadius: 5 }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { grid: { display: false }, ticks: { font: { weight: 'bold', family: 'Century Gothic' } } }, y: { grid: { color: '#eee' }, ticks: { callback: v => v + ' M', font: { size: 11, weight: 'bold', family: 'Century Gothic' } } } }
-      }
-    });
-  }
-
-  if(satkerData.length > 0) {
-    let satkerChartData = satkerData.map(d => ({
-      nama: d.nama || 'Tanpa Nama',
-      pct: pctSerap(Number(d.real)||0, Number(d.pagu)||0, Number(d.blokir)||0)
-    }));
-
-    satkerChartData.push({
-      nama: 'DITJEN P2 (TOTAL)',
-      pct: pctReal
-    });
-
-    satkerChartData.sort((a,b) => b.pct - a.pct);
-
-    const sLabels = satkerChartData.map(d => d.nama);
-    const sData = satkerChartData.map(d => d.pct);
-    const targetData = sLabels.map(() => CONFIG.targetBulan);
-    
-    const barColors = satkerChartData.map(d => d.nama === 'DITJEN P2 (TOTAL)' ? '#D97706' : 'rgba(108,194,74,.9)');
-
-    if(document.getElementById('cSatker')) {
-      new Chart(document.getElementById('cSatker'), {
-        data: {
-          labels: sLabels,
-          datasets: [
-            {
-              type: 'line',
-              label: 'Target Bulan Ini (' + CONFIG.targetBulan + '%)',
-              data: targetData,
-              borderColor: '#00A19A', 
-              backgroundColor: '#00A19A',
-              borderWidth: 2,
-              borderDash: [6, 4],
-              pointRadius: 0,
-              order: 1
-            },
-            {
-              type: 'bar',
-              label: '% Serapan',
-              data: sData,
-              backgroundColor: barColors,
-              borderRadius: 4,
-              order: 2
-            }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { 
-            legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: 'bold', family: 'Century Gothic' } } } 
-          },
-          scales: { 
-            x: { 
-              grid: { display: false }, 
-              ticks: { font: { weight: 'bold', family: 'Century Gothic' }, maxRotation: 45, minRotation: 45 } 
-            }, 
-            y: { 
-              grid: { color: '#eee' }, 
-              ticks: { callback: v => v + '%', font: { size: 11, weight: 'bold', family: 'Century Gothic' } } 
-            } 
-          }
-        }
-      });
-    }
-  }
-
-  function renderSatker() {
-    const fv = document.getElementById('fStatus').value;
-    
-    let data = satkerData.map(d => {
-      let pg = Number(d.pagu)||0, blk = Number(d.blokir)||0, rl = Number(d.real)||0, rpd = Number(d.rpd)||0;
-      let dev = rl - rpd;
-      // % Serapan = Real / (Pagu - Blokir)
-      let serapan = pctSerap(rl, pg, blk);
-      // % RPD dihitung dari Pagu Efektif juga agar konsisten
-      let paguEfektifSatker = pg - blk;
-      let pctRpd = paguEfektifSatker > 0 ? +(rpd / paguEfektifSatker * 100).toFixed(2) : 0;
-      let gapPct = serapan - pctRpd; // GAP % = % Serapan - % RPD terhadap Pagu Efektif
-      return {...d, pg, blk, rl, rpd, dev, pct: serapan, gapPct: gapPct};
-    });
-
-    if(fv !== 'all') {
-      data = data.filter(d => (fv==='baik' && d.pct>=90) || (fv==='perhatian' && d.pct>=70 && d.pct<90) || (fv==='rendah' && d.pct<70));
-    }
-    
-    data.sort((a,b) => b.pct - a.pct);
-
-    if (data.length === 0) {
-        document.getElementById('tBody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:#999;font-weight:normal;">Tidak ada data Satker.</td></tr>';
-        return;
-    }
-
-    document.getElementById('tBody').innerHTML = data.map((d,i) => {
-      let devColor = d.dev >= 0 ? 'var(--gr-dark)' : 'var(--red)';
-      let devSign = d.dev >= 0 ? '+' : '';
-    
-      // LOGIKA BARU: Jika GAP antara -5 dan 5 maka hijau, di luar itu merah
-      let gapColor = (d.gapPct >= -5 && d.gapPct <= 5) ? 'var(--gr-dark)' : 'var(--red)';
-      
-      let gapSign = d.gapPct >= 0 ? '+' : '';
-
-      return `<tr>
-        <td style="text-align:center;color:#999" class="tnum">${i+1}</td>
-        <td>${d.nama||'-'}</td>
-        <td class="tnum" style="background:#F4FAF9">${fmtJt(d.pg)}</td>
-        <td class="tnum" style="color:var(--red)">${fmtJt(d.blk)}</td>
-        <td class="tnum" style="color:var(--amber)">${fmtJt(d.rpd)}</td> 
-        <td class="tnum" style="color:var(--gr-dark); font-weight:bold;">${fmtJt(d.rl)}</td>
-        <td class="tnum" style="color:${devColor}; font-weight:bold;">${devSign}${fmtJt(d.dev)}</td> 
-        <td class="tnum" style="color:${gapColor}; font-weight:bold;">${gapSign}${d.gapPct.toFixed(2)}%</td>
-        <td class="tpct" style="color:${colForPct(d.pct)}">${d.pct.toFixed(2)}%</td>
-        <td style="text-align:center">${badgePct(d.pct)}</td>
-      </tr>`;
-    }).join('');
-  }
-
-  renderSatker();
-  document.getElementById('fStatus').addEventListener('change', renderSatker);
+function gridTable(rows,T,hd,vw,mt,k){
+  const cols=gridCols(vw),all=PER.map((_,i)=>i),J=v=>v==null?'-':fmt(v/1e6);
+  const tl={proj:'Total Okt-Des',real:'Total terisi',dev:'Total deviasi',projc:'s.d. 31 Des',realc:'Terkini'}[mt];
+  const line=(a,label,v,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td'+(v!=null?' class="l" data-v="'+v+'"':'')+'>'+label+'</td>'+cols.map(c=>'<td>'+J(gval(a,c.idx,mt))+'</td>').join('')+'<td><b>'+J(gval(a,all,mt))+'</b></td></tr>';
+  $('tb').innerHTML='<tr><th>'+hd+' (Rp juta)</th>'+cols.map(c=>'<th>'+c.l+'</th>').join('')+'<th>'+tl+'</th></tr>'+
+    rows.map(r=>line(r.a,lab(k,r.v),r.v)).join('')+line(T,'TOTAL',null,'tot');
 }
-
-sinkronisasiData();
-
-// VISITOR COUNTER — GoatCounter (Bearer token, anti-CORS)
-(async function loadVisitorCount(){
-  const CODE='ditjenp2kemkes';
-  const TOKEN='1yiybh5mfv2tg1wdiyc1qor2l6zgofotfu1caw1r9paffzz7h6f';
-  const badge=document.getElementById('visitorBadge');
-  const count=document.getElementById('visitorCount');
-  badge.onclick=()=>window.open(`https://${CODE}.goatcounter.com`,'_blank');
-  try{
-    const today=new Date().toISOString().split('T')[0];
-    const r=await fetchWithTimeout(
-      `https://${CODE}.goatcounter.com/api/v0/stats/total?start=2020-01-01&end=${today}`,8000
-    );
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    const total=j.total??0;
-    count.textContent=total.toLocaleString('id-ID');
-    badge.title=`Total ${total.toLocaleString('id-ID')} kunjungan — klik untuk statistik`;
-    setTimeout(loadVisitorCount,5*60*1000);
-  }catch(e){
-    count.textContent='–';
-    console.warn('GoatCounter:',e.message);
-  }
-})();
-</script>
-</body>
-</html>
+$('tb').onclick=e=>{const c=e.target.closest('td[data-v]');if(!c)return;
+  $({sat:'fs',keg:'fk',sd:'fd',jb:'fj'}[$('gb').value]).value=c.dataset.v;render()};
+['fs','fk','fd','fj','gb','vw','mt','q','fst','fmet','fmin','fmax','sor','sdir'].forEach(i=>{$(i).onchange=render;$(i).oninput=render});
+$('rs').onclick=()=>{['fs','fk','fd','fj','q','fst','fmin','fmax'].forEach(i=>$(i).value='');render()};
+$('rf').onclick=()=>load(true);
+load(false);setInterval(()=>load(false),AUTO_REFRESH_MS);
+</script></body></html>
