@@ -608,7 +608,7 @@ td.pct{text-align:center}
     <select id="filter-pnbp-status" onchange="filterPnbpStatus()">
       <option value="">Semua</option>
       <option value="Melampaui">Melampaui Target</option>
-      <option value="Baik">Baik (≥85%)</option>
+      <option value="Baik">Baik (≥95%)</option>
       <option value="Perhatian">Perlu Perhatian</option>
     </select>
   </div>
@@ -629,7 +629,7 @@ td.pct{text-align:center}
     </table>
   </div>
   <div style="margin-top:12px;font-size:12px;color:var(--text3)">
-    📌 Sumber: Rekap Target dan Realisasi PNBP Ditjen P2 TA 2026 · Data s.d. 15 November 2026 · 51 Satker
+    📌 Sumber: Rekap Target dan Realisasi PNBP Ditjen P2 TA 2026 · Data s.d. 10 Desember 2026 · 51 Satker
   </div>
 </div>
 
@@ -800,7 +800,7 @@ document.getElementById('hdr-tgl').textContent = `s.d. ${D.summary.tgl_data}`;
 // ===== KPI CARDS =====
 function buildKPI() {
   const pct = D.summary.pct_real;
-  const tgtNow = D.tw_targets[11]; // November target
+  const tgtNow = D.tw_targets[11]; // Desember target
   const diff = (pct - tgtNow).toFixed(1);
   const diffCls = diff>=0?'green':'red';
   const diffTxt = diff>=0?`+${diff}% ✓`:`${diff}% ⚠`;
@@ -1715,11 +1715,11 @@ function buildAlerts() {
   const kp = D.satker.find(s=>s.SATKER===465827);
   let html = '';
   if(diff < -10) {
-    html += `<div class="alert alert-danger">🔴 <strong>Perhatian:</strong> Realisasi keseluruhan (${pct.toFixed(1)}%) masih jauh di bawah target pimpinan bulan November (${tgt}%). Deviasi: <strong>${diff.toFixed(1)}%</strong>.</div>`;
+    html += `<div class="alert alert-danger">🔴 <strong>Perhatian:</strong> Realisasi keseluruhan (${pct.toFixed(1)}%) masih jauh di bawah target pimpinan bulan Desember (${tgt}%). Deviasi: <strong>${diff.toFixed(1)}%</strong>.</div>`;
   } else if(diff < 0) {
-    html += `<div class="alert alert-warning">⚠️ Realisasi (${pct.toFixed(1)}%) sedikit di bawah target November (${tgt}%). Deviasi: <strong>${diff.toFixed(1)}%</strong>.</div>`;
+    html += `<div class="alert alert-warning">⚠️ Realisasi (${pct.toFixed(1)}%) sedikit di bawah target Desember (${tgt}%). Deviasi: <strong>${diff.toFixed(1)}%</strong>.</div>`;
   } else {
-    html += `<div class="alert alert-success">✅ Realisasi (${pct.toFixed(1)}%) telah melampaui target pimpinan bulan November (${tgt}%). Deviasi: <strong>+${diff.toFixed(1)}%</strong>.</div>`;
+    html += `<div class="alert alert-success">✅ Realisasi (${pct.toFixed(1)}%) telah melampaui target pimpinan bulan Desember (${tgt}%). Deviasi: <strong>+${diff.toFixed(1)}%</strong>.</div>`;
   }
   if(kp && kp.PCT_REAL < 50) {
     html += `<div class="alert alert-danger">🔴 <strong>KP Ditjen P2 (Pusat)</strong>: Realisasi hanya <strong>${kp.PCT_REAL}%</strong> dari pagu Rp ${fmtM(kp.PAGU_NETTO)} — perlu percepatan segera.</div>`;
