@@ -759,7 +759,7 @@ document.getElementById('hdr-tgl').textContent = `s.d. ${D.summary.tgl_data}`;
 // ===== KPI CARDS =====
 function buildKPI() {
   const pct = D.summary.pct_real;
-  const tgtNow = D.tw_targets[11]; // Desember target
+  const tgtNow = D.tw_targets[12]; // Desember target
   const diff = (pct - tgtNow).toFixed(1);
   const diffCls = diff>=0?'green':'red';
   const diffTxt = diff>=0?`+${diff}% ✓`:`${diff}% ⚠`;
@@ -1034,11 +1034,11 @@ function buildSatkerChart() {
   const top20 = D.satker.slice(0,20);
   const labels = top20.map(s=>s.NAMA.length>22?s.NAMA.substring(0,20)+'…':s.NAMA);
   const pcts = top20.map(s=>getFilteredSatkerReal(s)/s.PAGU_NETTO*100);
-  const tgtDes = D.tw_targets[11];
+  const tgtDes = D.tw_targets[12];
   mkChart('chart-satker-top',{type:'bar',data:{labels,
     datasets:[
       {label:'% Realisasi',data:pcts,backgroundColor:pcts.map(p=>p>=85?'rgba(40,167,69,0.75)':p>=65?'rgba(0,161,154,0.75)':p>=45?'rgba(255,193,7,0.75)':'rgba(220,53,69,0.75)'),borderRadius:4},
-      {type:'line',label:'Target Des (99%)',data:new Array(labels.length).fill(tgtDes),borderColor:'#004F9F',borderDash:[5,5],borderWidth:1.5,pointRadius:0,backgroundColor:'transparent'}
+      {type:'line',label:'Target Des (100%)',data:new Array(labels.length).fill(tgtDes),borderColor:'#004F9F',borderDash:[5,5],borderWidth:1.5,pointRadius:0,backgroundColor:'transparent'}
     ]
   },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Century Gothic,sans-serif'}}}},
     scales:{y:{ticks:{callback:v=>v+'%',font:{family:'Century Gothic,sans-serif'}},max:110,grid:{color:'#E8F0F7'}},
@@ -1097,7 +1097,7 @@ function buildKurvaS() {
 
 // ===== TABLES =====
 function buildDanaOvTable() {
-  const tgtDes = D.tw_targets[11];
+  const tgtDes = D.tw_targets[12];
   document.getElementById('tbody-dana-ov').innerHTML = D.dana.map(d=>{
     const status = d.PCT>=tgtDes?'✅ On Track':d.PCT>=(tgtDes-12)?'⚠️ Hampir':'🔴 Perlu Perhatian';
     return `<tr>
@@ -1161,7 +1161,7 @@ function buildSatkerTable(cmp1=null, cmp2=null) {
     document.getElementById('cmp-col3-hdr').textContent = '📈 Kenaikan';
   }
   
-  const tgtDes = D.tw_targets[11];
+  const tgtDes = D.tw_targets[12];
   let filtered = [...D.satker];
   if(activeSatkerFilter) {
     filtered = filtered.filter(s=> {
@@ -1651,7 +1651,7 @@ function saveKontrak() {
 // ===== ALERT OVERVIEW =====
 function buildAlerts() {
   const pct = D.summary.pct_real;
-  const tgt = D.tw_targets[11];
+  const tgt = D.tw_targets[12];
   const diff = pct - tgt;
   const kp = D.satker.find(s=>s.SATKER===465827);
   let html = '';
