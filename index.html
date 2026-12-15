@@ -1874,6 +1874,16 @@ if (APPS_SCRIPT_URL) {
   runDashboard();
 }
 
+
+// ===== JUMLAH PENGUNJUNG (GoatCounter) =====
+// Perlu diaktifkan sekali di GoatCounter: Settings > Site > "Allow adding visitor counts on your website"
+(function loadVisitorCount() {
+  const el = document.getElementById('gc-count'); if(!el) return;
+  fetch('https://ditjenp2.goatcounter.com/counter/TOTAL.json')
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { el.textContent = j.count_unique || j.count || '-'; el.parentElement.title = 'Total kunjungan: ' + (j.count || '-') + ' | Pengunjung unik: ' + (j.count_unique || '-'); })
+    .catch(() => { el.textContent = '-'; });
+})();
 </script>
 </body>
 </html>
