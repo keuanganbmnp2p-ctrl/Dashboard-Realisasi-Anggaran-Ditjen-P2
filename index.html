@@ -259,6 +259,7 @@ td.pct{text-align:center}
   <div class="tab" onclick="showTab('t-kpdetail')">🏛️ Per Direktorat</div>
   <div class="tab" onclick="showTab('t-kurvas')">📉 Kurva S</div>
   <div class="tab" onclick="showTab('t-pnbp')">💵 PNBP</div>
+  <div class="tab" onclick="showTab('t-analisis')">🧠 Analisis</div>
   <div class="tab" onclick="showTab('t-outstanding')">📌 Outstanding Kontrak</div>
 </div>
 
@@ -596,6 +597,12 @@ td.pct{text-align:center}
   <div style="margin-top:12px;font-size:12px;color:var(--text3)">
     📌 Sumber: Rekap Target dan Realisasi PNBP Ditjen P2 TA 2026 · Data s.d. <span class="tgl-data">10 Desember 2026</span> · 51 Satker
   </div>
+</div>
+
+<!-- TAB: ANALISIS OTOMATIS -->
+<div id="t-analisis" class="tab-content">
+  <div class="sec-hdr"><div class="sec-title">🧠 Analisis Otomatis Data Realisasi</div></div>
+  <div id="analisis-body"></div>
 </div>
 
 <!-- TAB: OUTSTANDING KONTRAK -->
@@ -1833,6 +1840,48 @@ function applyLive(g) {
 }
 
 // ===== INIT =====
+
+// ===== ANALISIS OTOMATIS =====
+function buildAnalisis() {
+  const el = document.getElementById('analisis-body'); if(!el) return;
+  const S = D.summary, pct = (a,b)=>b>0?a/b*100:0, f1 = v=>(+v).toFixed(1).replace('.',',')+'%';
+  const dts = D.unique_dates||[], last = dts.length?dts[dts.length-1]:null;
+  const ld = last?new Date(last+'T00:00:00'):new Date(), bln = ld.getMonth()+1;
+  const hariSisa = Math.max(0, Math.round((new Date(ld.getFullYear(),11,31)-ld)/864e5));
+  const tgtPct = (D.tw_targets&&D.tw_targets[bln])||100;
+  const real = S.total_real, pagu = S.total_pagu, pr = pct(real,pagu);
+  const okTot = KONTRAK_DATA.reduce((a,k)=>a+k.sisa,0);
+  const sisaBersih = pagu-real-okTot;
+  const sat = D.satker.map(s=>({...s, ok:OK_BY_SATKER[s.SATKER]||0, pr:pct(s.REALISASI,s.PAGU_NETTO)}))
+    .map(s=>({...s, sisaNet:s.PAGU_NETTO-s.REALISASI-s.ok}));
+  const bawah = sat.filter(s=>s.pr<tgtPct).sort((a,b)=>a.pr-b.pr);
+  const capai = sat.filter(s=>s.pr>=tgtPct).length;
+  const topSisa = [...sat].sort((a,b)=>b.sisaNet-a.sisaNet).slice(0,5);
+  const topOK = [...sat].filter(s=>s.ok>0).sort((a,b)=>b.ok-a.ok).slice(0,5);
+  const perHari = hariSisa>0 ? (pagu*tgtPct/100-real)/hariSisa : 0;
+  const mon = D.monthly.filter(m=>m.REALISASI>0), lastM = mon[mon.length-1], prevM = mon[mon.length-2];
+  const kp = (D.kp_detail_dana||[]).reduce((m,r)=>{const u=r.unit_kerja||'';m[u]=m[u]||{p:0,r:0};m[u].p+=parseNum(r.pagu);m[u].r+=parseNum(r.real);return m;},{});
+  const kpA = Object.entries(kp).map(([u,v])=>({u,pr:pct(v.r,v.p),p:v.p})).filter(x=>x.p>0).sort((a,b)=>a.pr-b.pr);
+  const tim = TIMKERJA_V1_DATA.map(x=>({n:x.NAMA,pr:pct(x.REALISASI,x.PAGU_NETTO),sisa:x.PAGU_NETTO-x.REALISASI-x.OK})).sort((a,b)=>a.pr-b.pr);
+  const pn = PNBP_DATA.filter(x=>x.TARGET_PNBP>0);
+  const pnT = pn.reduce((a,x)=>a+x.TARGET_PNBP,0), pnR = pn.reduce((a,x)=>a+x.REALISASI_PNBP,0);
+  const li = (a)=>'<ul style="margin:6px 0 0 18px;line-height:1.7">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  const card = (ttl, body, col)=>`<div style="background:#fff;border-left:5px solid ${col||'#1a56db'};border-radius:8px;padding:14px 18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)"><div style="font-weight:700;margin-bottom:4px">${ttl}</div><div style="font-size:13.5px">${body}</div></div>`;
+  const gap = pr-tgtPct, st = gap>=0?'#16a34a':(gap>-5?'#d97706':'#dc2626');
+  let h = '';
+  h += card('Posisi Umum', `Realisasi s.d. <b>${S.tgl_data}</b> sebesar <b>${fmtM(real)}</b> dari pagu netto <b>${fmtM(pagu)}</b> (<b>${f1(pr)}</b>). Target pimpinan bulan ini <b>${tgtPct}%</b>, jadi ${gap>=0?'sudah melampaui':'masih kurang'} <b>${f1(Math.abs(gap)).replace("%","")}</b> poin persentase (${fmtM(Math.abs(gap)/100*pagu)}). ${capai} dari ${sat.length} satker sudah mencapai target, ${bawah.length} satker di bawah target.`, st);
+  h += card('Kebutuhan Sampai Akhir Tahun', `Sisa <b>${hariSisa} hari</b>. Untuk mencapai ${tgtPct}% diperlukan tambahan realisasi <b>${fmtM(Math.max(0,pagu*tgtPct/100-real))}</b>${hariSisa>0?` (rata-rata <b>${fmtM(Math.max(0,perHari))}</b> per hari kalender)`:''}. Dari sisa pagu ${fmtM(pagu-real)}, sebanyak <b>${fmtM(okTot)}</b> (${f1(pct(okTot,pagu-real))}) berupa kontrak berjalan (OK), dan <b>${fmtM(sisaBersih)}</b> belum terikat kontrak (berisiko tidak terserap).`, '#d97706');
+  if(lastM&&prevM) h += card('Tren Bulanan', `Realisasi bulan ${lastM.BULAN} (berjalan) <b>${fmtM(lastM.REALISASI)}</b>, bulan ${prevM.BULAN} <b>${fmtM(prevM.REALISASI)}</b>. Realisasi kumulatif ${f1(lastM.PCT_ACTUAL)} vs target ${lastM.PCT_TARGET}%.`, '#1a56db');
+  h += card(`Satker Perlu Perhatian (realisasi terendah, di bawah target ${tgtPct}%)`, li(bawah.slice(0,8).map(s=>`${s.NAMA}: <b>${f1(s.pr)}</b>, sisa belum terikat ${fmtM(Math.max(0,s.sisaNet))}`)), '#dc2626');
+  h += card('Sisa Pagu Belum Terikat Kontrak Terbesar (pagu − realisasi − OK)', li(topSisa.map(s=>`${s.NAMA}: <b>${fmtM(s.sisaNet)}</b> (${f1(pct(s.sisaNet,s.PAGU_NETTO))} dari pagu)`)), '#d97706');
+  if(topOK.length) h += card('Outstanding Kontrak Terbesar', li(topOK.map(s=>`${s.NAMA}: <b>${fmtM(s.ok)}</b>`))+'<div style="margin-top:6px;color:#555">Pastikan pembayaran termin segera diproses sebelum akhir tahun.</div>', '#7c3aed');
+  if(kpA.length) h += card('Per Direktorat / Unit', `Terendah: <b>${kpA[0].u}</b> (${f1(kpA[0].pr)}), ${kpA[1]?kpA[1].u+' ('+f1(kpA[1].pr)+')':''}. Tertinggi: <b>${kpA[kpA.length-1].u}</b> (${f1(kpA[kpA.length-1].pr)}).`, '#0891b2');
+  if(tim.length) h += card('Per Tim Kerja', `Terendah: <b>${tim[0].n}</b> (${f1(tim[0].pr)}, sisa ${fmtM(tim[0].sisa)}), ${tim[1]?tim[1].n+' ('+f1(tim[1].pr)+')':''}. Tertinggi: <b>${tim[tim.length-1].n}</b> (${f1(tim[tim.length-1].pr)}).`, '#0891b2');
+  if(pn.length){ const pnL=[...pn].sort((a,b)=>a.PCT_PNBP-b.PCT_PNBP).slice(0,3); h += card('PNBP', `Realisasi PNBP ${fmtM(pnR)} dari target ${fmtM(pnT)} (<b>${f1(pct(pnR,pnT))}</b>). Terendah: ${pnL.map(x=>x.NAMA+' ('+f1(x.PCT_PNBP)+')').join(', ')}.`, '#16a34a'); }
+  h += '<div style="font-size:12px;color:#666">Analisis dihitung otomatis dari data dashboard dan ikut berubah saat data Google Sheets diperbarui.</div>';
+  el.innerHTML = h;
+}
+
 function runDashboard() {
   injectBulananSatker(); // Merge data bulanan dari BULANAN_SATKER_GS ke D.satker
   initDateFilter();
@@ -1847,6 +1896,7 @@ function runDashboard() {
   buildKPDetailTable();
   buildKurvaTable();
   buildOutstanding();
+  buildAnalisis();
   buildPNBP(); // tab PNBP: target vs realisasi per satker
   buildOverviewChart();
 }
