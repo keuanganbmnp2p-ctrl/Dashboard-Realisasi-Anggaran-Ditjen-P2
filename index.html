@@ -593,7 +593,7 @@ td.pct{text-align:center}
     </table>
   </div>
   <div style="margin-top:12px;font-size:12px;color:var(--text3)">
-    📌 Sumber: Rekap Target dan Realisasi PNBP Ditjen P2 TA 2026 · Data s.d. 10 Desember 2026 · 51 Satker
+    📌 Sumber: Rekap Target dan Realisasi PNBP Ditjen P2 TA 2026 · Data s.d. <span class="tgl-data">10 Desember 2026</span> · 51 Satker
   </div>
 </div>
 
@@ -638,7 +638,7 @@ td.pct{text-align:center}
   <strong>Dashboard Realisasi Anggaran TA 2026</strong><br>
   Direktorat Jenderal Pencegahan dan Pengendalian Penyakit — Kementerian Kesehatan Republik Indonesia<br>
   Dibuat oleh <strong>Tim Kerja Keuangan dan BMN Ditjen Penanggulangan Penyakit</strong><br>
-  Data bersumber dari ADK SPAN (Aplikasi Data Keuangan) · Diperbarui s.d. 10 Desember 2026<br>
+  Data bersumber dari ADK SPAN (Aplikasi Data Keuangan) · Diperbarui s.d. <span class="tgl-data">10 Desember 2026</span><br>
   <small>Hak cipta © 2026 Tim Kerja Keuangan dan BMN — Hanya untuk penggunaan internal Ditjen P2</small>
 </div>
 
@@ -1762,6 +1762,63 @@ setTimeout(()=>{
 // Jika kosong (""), dashboard pakai data embedded di bawah (D = {...})
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUoHSu0xrTXXEGQHIkK-uxzAOerDBhDo70OPONxcXB3Hq0g78yBr13HxmDB_u-_kG9/exec";
 
+
+// ===== TERAPKAN DATA LIVE DARI GOOGLE SHEETS (Apps Script v6) =====
+const BLN_FULL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function applyLive(g) {
+  const S = {}; g.satker.forEach(r => S[r.kode] = r);
+  let pagu=0, real=0, blok=0, tp=0, rp=0;
+  D.satker.forEach(s => {
+    const r = S[s.SATKER]; if(!r) return;
+    s.PAGU_NETTO = r.pagu_netto; s.REALISASI = r.realisasi; s.SISA = r.pagu_netto - r.realisasi;
+    s.PCT_REAL = r.pagu_netto>0 ? +(r.realisasi/r.pagu_netto*100).toFixed(2) : 0;
+    s.BLOKIR = r.blokir; s.RPD_DES = r.rpd; s.REAL_BULANAN_KUM = r.bulanan;
+    BULANAN_SATKER_GS[s.SATKER] = r.bulanan;
+    pagu += r.pagu_netto; real += r.realisasi; blok += r.blokir; tp += r.target_pnbp; rp += r.real_pnbp;
+  });
+  const iso = g.tgl_iso || '';
+  const tgl = iso ? `${parseInt(iso.slice(8,10),10)} ${BLN_FULL[parseInt(iso.slice(5,7),10)-1]} ${iso.slice(0,4)}` : D.summary.tgl_data;
+  Object.assign(D.summary, {
+    total_pagu: pagu, total_real: real, total_blokir: blok, pct_real: +(real/pagu*100).toFixed(2),
+    total_pnbp_real: rp, total_pnbp_target: tp, total_pnbp_pagu: tp, pct_pnbp: tp>0 ? +(rp/tp*100).toFixed(2) : 0,
+    jumlah_satker: g.satker.length, tgl_data: tgl
+  });
+  // bulanan
+  D.monthly = g.monthly.map(m => ({BULAN:m.BULAN, REALISASI:m.REALISASI, KUM:m.KUM,
+    TARGET_KUM: Math.round(pagu*D.tw_targets[m.BULAN]/100), PCT_ACTUAL: +(m.KUM/pagu*100).toFixed(2), PCT_TARGET: D.tw_targets[m.BULAN]}));
+  // sumber dana / jenis belanja / kegiatan (pagu tetap, realisasi dari sheet)
+  const danaMap = {'RM':'RM','PNBP':'PNBP','HLN Care-I':'HLN CARE-I','GF AIDS':'GF HIV','SASAKAWA':'SASAKAWA','CDC':'CDC','GAVI':'GAVI'};
+  D.dana.forEach(d => { const v = g.dana[danaMap[d.DANA_S]]; if(v!==undefined){ d.REALISASI=v; d.PCT=+(v/d.PAGU_NETTO*100).toFixed(2); } });
+  D.jb.forEach(d => { const k = Object.keys(g.jb).find(x => x.startsWith(String(d.JB))); if(k){ d.REALISASI=g.jb[k]; d.PCT=+(g.jb[k]/d.PAGU_NETTO*100).toFixed(2); } });
+  D.kegiatan.forEach(d => { const v = g.program[d.KEGIATAN.slice(-4)]; if(v!==undefined){ d.REALISASI=v; d.PCT=+(v/d.PAGU_NETTO*100).toFixed(2); } });
+  // per tanggal
+  D.unique_dates = g.unique_dates; D.kum_total_by_date = g.kum_total_by_date; D.sk_kum_by_date = g.sk_kum_by_date;
+  const cumAt = (code, d) => { const o = g.sk_kum_by_date[code]; if(!o) return 0; let v = 0;
+    for (const k of Object.keys(o)) { if(k<=d) v = o[k]; else break; } return v; };
+  ['tim_kerja','unit_kerja'].forEach(k => (D[k]||[]).forEach(u => {
+    const c = u.SATKER_CODES;
+    u.PAGU_NETTO = c.reduce((a,x)=>a+(S[x]?S[x].pagu_netto:0),0);
+    u.REALISASI  = c.reduce((a,x)=>a+(S[x]?S[x].realisasi:0),0);
+    u.PCT_REAL   = u.PAGU_NETTO>0 ? +(u.REALISASI/u.PAGU_NETTO*100).toFixed(2) : 0;
+    const by = {}; g.unique_dates.forEach(d => { by[d] = c.reduce((a,x)=>a+cumAt(String(x),d),0); }); u.KUM_BY_DATE = by;
+  }));
+  // PNBP
+  PNBP_DATA.length = 0;
+  D.satker.forEach(s => { const r = S[s.SATKER]; if(r && r.target_pnbp>0) PNBP_DATA.push({SATKER:s.SATKER, NAMA:s.NAMA, REALISASI_PNBP:r.real_pnbp, TARGET_PNBP:r.target_pnbp, PCT_PNBP:+(r.real_pnbp/r.target_pnbp*100).toFixed(2)}); });
+  PNBP_DATA.sort((a,b)=>b.PCT_PNBP-a.PCT_PNBP);
+  // kontrak / OK
+  KONTRAK_DATA.length = 0;
+  g.kontrak.forEach(k => KONTRAK_DATA.push({kode:Number(k.KodeSatker), uraian:k.uraian, status:k.status, tgl:k.tglSelesai, sisa:Number(k.sisaKontrak)||0}));
+  KONTRAK_DATA.sort((a,b)=>b.sisa-a.sisa);
+  for (const k in OK_BY_SATKER) delete OK_BY_SATKER[k];
+  KONTRAK_DATA.forEach(k => { OK_BY_SATKER[k.kode] = (OK_BY_SATKER[k.kode]||0) + k.sisa; });
+  // teks tanggal statis
+  document.getElementById('hdr-tgl').textContent = `s.d. ${tgl}`;
+  document.querySelectorAll('.tgl-data').forEach(e => e.textContent = tgl);
+  const sel0 = document.querySelector('#filter-date-global option[value=""]');
+  if (sel0) { const [y,m,dd] = (iso||'').split('-'); if(iso) sel0.textContent = `-- Semua Data (s.d. ${parseInt(dd)} ${BLN_FULL[parseInt(m)-1].slice(0,3)} ${y}) --`; }
+}
+
 // ===== INIT =====
 function runDashboard() {
   injectBulananSatker(); // Merge data bulanan dari BULANAN_SATKER_GS ke D.satker
@@ -1788,45 +1845,12 @@ if (APPS_SCRIPT_URL) {
   statusEl.textContent = '⏳ Memuat data terbaru dari Google Sheets...';
   document.body.appendChild(statusEl);
 
-  fetch(APPS_SCRIPT_URL)
+  fetch(APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes('?') ? '&' : '?') + 't=' + Date.now())
     .then(r => r.json())
     .then(gs => {
-      // ── Mapping data dari Apps Script ke format D ─────────────
-      if (gs.satker && gs.satker.length > 0) {
-        // Update D.satker dari GS (jika ada field yang cocok)
-        gs.satker.forEach(gsSatker => {
-          const code = String(gsSatker['SATKER_CODE'] || '').trim();
-          const idx = D.satker.findIndex(s => String(s.SATKER_CODE || s.kode || '') === code);
-          if (idx >= 0) {
-            const s = D.satker[idx];
-            if (gsSatker['REALISASI'])  s.REALISASI  = Number(gsSatker['REALISASI'])  || s.REALISASI;
-            if (gsSatker['PAGU_NETTO']) s.PAGU_NETTO = Number(gsSatker['PAGU_NETTO']) || s.PAGU_NETTO;
-            if (gsSatker['BLOKIR'])     s.BLOKIR     = Number(gsSatker['BLOKIR'])     || s.BLOKIR;
-            if (gsSatker['OK'])         s.OK         = Number(gsSatker['OK'])         || s.OK;
-            if (gsSatker['TARGET_PNBP'])    s.TARGET_PNBP    = Number(gsSatker['TARGET_PNBP'])    || 0;
-            if (gsSatker['REALISASI_PNBP']) s.REALISASI_PNBP = Number(gsSatker['REALISASI_PNBP']) || 0;
-            if (gsSatker['MP_PNBP'])        s.MP_PNBP        = Number(gsSatker['MP_PNBP'])        || 0;
-            if (gsSatker['RPD_DES'])        s.RPD_DES        = Number(gsSatker['RPD_DES'])        || s.RPD_DES;
-          }
-        });
-      }
-
-      // Update BulananSatker dari GS jika tersedia
-      if (gs.bulananSatker && Object.keys(gs.bulananSatker).length > 0) {
-        Object.assign(BULANAN_SATKER_GS, gs.bulananSatker);
-      }
-
-      // Update summary jika ada di config GS
-      if (gs.kontrak && gs.kontrak.length > 0) {
-        KONTRAK_DATA.length = 0;
-        gs.kontrak.forEach(k => KONTRAK_DATA.push({kode:Number(k.KodeSatker),uraian:String(k.uraian||''),status:String(k.status||''),tgl:String(k.tglSelesai||''),sisa:Number(k.sisaKontrak)||0}));
-        KONTRAK_DATA.sort((a,b)=>b.sisa-a.sisa);
-        for (const k in OK_BY_SATKER) delete OK_BY_SATKER[k];
-        KONTRAK_DATA.forEach(k=>{OK_BY_SATKER[k.kode]=(OK_BY_SATKER[k.kode]||0)+k.sisa;});
-      }
-      if (gs.config) {
-        if (gs.config['tgl_data']) D.summary.tgl_data = gs.config['tgl_data'];
-      }
+      if (gs.ok === false) throw new Error(gs.error || 'Apps Script mengembalikan error');
+      if (!gs.satker || !gs.unique_dates) throw new Error('Apps Script belum diperbarui ke v6');
+      applyLive(gs);
 
       statusEl.style.background = '#057a55';
       statusEl.textContent = '✅ Data berhasil dimuat dari Google Sheets — ' + (D.summary.tgl_data || '');
