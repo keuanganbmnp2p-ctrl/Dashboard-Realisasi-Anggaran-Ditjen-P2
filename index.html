@@ -799,6 +799,11 @@ function buildKPI() {
       ${progressBar(D.summary.pct_pnbp)}
       <div class="kpi-sub">${fmt(D.summary.total_pnbp_real)} / ${fmt(D.summary.total_pnbp_pagu)}</div>
     </div>
+    <div class="kpi blue">
+      <div class="kpi-label">Peringkat Eselon I</div>
+      <div class="kpi-val">#${(D.summary.ranking_eselon||'-')}</div>
+      <div class="kpi-sub">Tingkat Kemenkes RI${D.summary.jumlah_eselon?' (dari '+D.summary.jumlah_eselon+' Eselon I)':''}</div>
+    </div>
     <div class="kpi">
       <div class="kpi-label">Jumlah Satker</div>
       <div class="kpi-val">${D.summary.jumlah_satker}</div>
@@ -1821,6 +1826,7 @@ function applyLive(g) {
   PNBP_DATA.sort((a,b)=>b.PCT_PNBP-a.PCT_PNBP);
   // Direktorat / Unit Kerja (sheet KPDetailDana)
   if (g.kp_detail && g.kp_detail.length) D.kp_detail_dana = g.kp_detail;
+  if (g.config && g.config.ranking_eselon) { D.summary.ranking_eselon = g.config.ranking_eselon; if (g.config.jumlah_eselon) D.summary.jumlah_eselon = g.config.jumlah_eselon; }
   // Tim Kerja (sheet TimKerja) - isi in-place
   if (g.tim_kerja_sheet && g.tim_kerja_sheet.length) {
     TIMKERJA_V1_DATA.length = 0;
@@ -1878,6 +1884,15 @@ function buildAnalisis() {
   if(kpA.length) h += card('Per Direktorat / Unit', `Terendah: <b>${kpA[0].u}</b> (${f1(kpA[0].pr)}), ${kpA[1]?kpA[1].u+' ('+f1(kpA[1].pr)+')':''}. Tertinggi: <b>${kpA[kpA.length-1].u}</b> (${f1(kpA[kpA.length-1].pr)}).`, '#0891b2');
   if(tim.length) h += card('Per Tim Kerja', `Terendah: <b>${tim[0].n}</b> (${f1(tim[0].pr)}, sisa ${fmtM(tim[0].sisa)}), ${tim[1]?tim[1].n+' ('+f1(tim[1].pr)+')':''}. Tertinggi: <b>${tim[tim.length-1].n}</b> (${f1(tim[tim.length-1].pr)}).`, '#0891b2');
   if(pn.length){ const pnL=[...pn].sort((a,b)=>a.PCT_PNBP-b.PCT_PNBP).slice(0,3); h += card('PNBP', `Realisasi PNBP ${fmtM(pnR)} dari target ${fmtM(pnT)} (<b>${f1(pct(pnR,pnT))}</b>). Terendah: ${pnL.map(x=>x.NAMA+' ('+f1(x.PCT_PNBP)+')').join(', ')}.`, '#16a34a'); }
+  // --- MP PNBP: target PNBP & saldo MP vs sisa pagu ---
+  const mp = sat.map(s=>{const p=PNBP_DATA.find(x=>x.SATKER===s.SATKER);return {...s, tgtP:p?p.TARGET_PNBP:0, realP:p?p.REALISASI_PNBP:0, saldo:+s.SALDO_MP||0, sisa:s.PAGU_NETTO-s.REALISASI};});
+  const tgtTot = mp.reduce((a,x)=>a+x.tgtP,0), realPTot = mp.reduce((a,x)=>a+x.realP,0), saldoTot = mp.reduce((a,x)=>a+x.saldo,0), sisaTot = mp.reduce((a,x)=>a+x.sisa,0);
+  const kurangP = mp.filter(x=>x.tgtP>0 && x.realP<x.tgtP).sort((a,b)=>(b.tgtP-b.realP)-(a.tgtP-a.realP));
+  const lebihP = mp.filter(x=>x.tgtP>0 && x.realP>=x.tgtP).length;
+  const defisit = mp.filter(x=>x.tgtP>0 && x.saldo<x.sisa).map(x=>({...x, d:x.sisa-x.saldo})).sort((a,b)=>b.d-a.d);
+  const aman = mp.filter(x=>x.tgtP>0).length-defisit.length;
+  h += card('Target PNBP & Saldo MP PNBP (Permekeu)', `Target PNBP <b>${fmtM(tgtTot)}</b>, realisasi <b>${fmtM(realPTot)}</b> (<b>${f1(pct(realPTot,tgtTot))}</b>); ${lebihP} satker sudah mencapai target PNBP, ${kurangP.length} belum.${kurangP.length?' Kekurangan terbesar: '+kurangP.slice(0,3).map(x=>`${x.NAMA} (${fmtM(x.tgtP-x.realP)})`).join(', ')+'.':''}<br>Total saldo MP PNBP <b>${fmtM(saldoTot)}</b> terhadap total sisa pagu <b>${fmtM(sisaTot)}</b> (rasio <b>${f1(pct(saldoTot,sisaTot))}</b>). Saldo MP mencukupi sisa pagu pada <b>${aman}</b> satker dan kurang pada <b>${defisit.length}</b> satker.`, '#16a34a');
+  if(defisit.length) h += card('Satker dengan Saldo MP PNBP Lebih Kecil dari Sisa Pagu', li(defisit.slice(0,8).map(x=>`${x.NAMA}: saldo MP <b>${fmtM(x.saldo)}</b> vs sisa pagu <b>${fmtM(x.sisa)}</b> (selisih ${fmtM(x.d)}, cakupan ${f1(pct(x.saldo,x.sisa))})`))+'<div style="margin-top:6px;color:#555">Hanya satker yang memiliki target PNBP. Catatan: sisa pagu mencakup seluruh sumber dana, sehingga perbandingan ini bersifat indikatif. Realisasi belanja bersumber PNBP perlu menunggu saldo MP PNBP tersedia sesuai ketentuan Permekeu.</div>', '#dc2626');
   h += '<div style="font-size:12px;color:#666">Analisis dihitung otomatis dari data dashboard dan ikut berubah saat data Google Sheets diperbarui.</div>';
   el.innerHTML = h;
 }
