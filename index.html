@@ -1737,6 +1737,7 @@ function showTab(id) {
   document.getElementById(id).classList.add('active');
   event.target.classList.add('active');
   // Build chart for newly shown tab
+  if(id==='t-analisis') buildAnalisisChart();
   if(id==='t-dana') buildDanaChart();
   if(id==='t-jb') buildJBChart();
   if(id==='t-kegiatan') buildKegiatanChart();
@@ -1905,9 +1906,26 @@ function buildAnalisis() {
   const sk = [...sat].map(s=>({...s, prOk:pct(s.REALISASI+s.ok,s.PAGU_NETTO)})).sort((a,b)=>b.prOk-a.prOk);
   const capaiOk = sk.filter(s=>s.prOk>=tgtPct).length;
   h += card('Skenario: Jika Seluruh Sisa Kontrak (OK) Terbayar', `Realisasi naik dari <b>${fmtM(real)}</b> (${f1(pr)}) menjadi <b>${fmtM(realOk)}</b> atau <b>${f1(prOk)}</b> dari pagu netto (tambahan <b>${fmtM(okTot)}</b> = ${f1(prOk-pr).replace('%','')} poin persentase). Terhadap target ${tgtPct}%, masih ${prOk>=tgtPct?'melampaui':'kurang'} <b>${f1(Math.abs(prOk-tgtPct)).replace('%','')}</b> poin persentase (${fmtM(Math.abs(tgtPct/100*pagu-realOk))}). Satker yang mencapai target setelah OK terbayar: <b>${capaiOk}</b> dari ${sat.length}.`, '#7c3aed');
+  h += `<div style="background:#fff;border-radius:8px;padding:14px 18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)"><div style="font-weight:700;margin-bottom:8px">Grafik: Posisi Sekarang vs Proyeksi Akhir Tahun (% kumulatif)</div><div style="position:relative;height:300px"><canvas id="chart-analisis"></canvas></div><div style="font-size:12px;color:#666;margin-top:6px">Garis proyeksi: dari posisi saat ini ke posisi akhir tahun jika seluruh sisa kontrak (OK) terbayar.</div></div>`;
+  window._anaChart = {prOk, cur: pr};
   h += `<div style="background:#fff;border-radius:8px;padding:14px 18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)"><div style="font-weight:700;margin-bottom:8px">Capaian per Satker: Saat Ini vs Jika OK Terbayar Semua</div><div class="tbl-wrap"><table><thead><tr><th>No</th><th>Satker</th><th>Pagu Netto</th><th>Realisasi</th><th>% Saat Ini</th><th>Outstanding Kontrak</th><th>Realisasi + OK</th><th>% Jika OK Terbayar</th><th>Sisa Pagu Setelahnya</th></tr></thead><tbody>${sk.map((s,i)=>`<tr><td>${i+1}</td><td>${s.NAMA}</td><td>${fmtM(s.PAGU_NETTO)}</td><td>${fmtM(s.REALISASI)}</td><td>${f1(s.pr)}</td><td>${s.ok?fmtM(s.ok):'-'}</td><td>${fmtM(s.REALISASI+s.ok)}</td><td><b style="color:${s.prOk>=tgtPct?'#16a34a':s.prOk>=90?'#d97706':'#dc2626'}">${f1(s.prOk)}</b></td><td>${fmtM(Math.max(0,s.sisaNet))}</td></tr>`).join('')}</tbody><tfoot><tr style="font-weight:700"><td></td><td>TOTAL KUMULATIF</td><td>${fmtM(pagu)}</td><td>${fmtM(real)}</td><td>${f1(pr)}</td><td>${fmtM(okTot)}</td><td>${fmtM(realOk)}</td><td>${f1(prOk)}</td><td>${fmtM(pagu-realOk)}</td></tr></tfoot></table></div></div>`;
   h += '<div style="font-size:12px;color:#666">Analisis dihitung otomatis dari data dashboard dan ikut berubah saat data Google Sheets diperbarui.</div>';
   el.innerHTML = h;
+}
+
+function buildAnalisisChart() {
+  if(!window._anaChart || !document.getElementById('chart-analisis')) return;
+  const mon = D.monthly.filter(m=>m.KUM>0), lastB = mon.length?mon[mon.length-1].BULAN:0;
+  const labels = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const tgt = labels.map((_,i)=>D.tw_targets[i+1]);
+  const act = labels.map((_,i)=>{const m=D.monthly.find(x=>x.BULAN===i+1); return m&&m.KUM>0?m.PCT_ACTUAL:null;});
+  act[lastB-1] = window._anaChart.cur;  // titik terakhir = posisi sekarang (s.d. tanggal data)
+  const proy = labels.map((_,i)=> i===lastB-1 ? window._anaChart.cur : (i===11 ? window._anaChart.prOk : null));
+  mkChart('chart-analisis',{type:'line',data:{labels,datasets:[
+    {label:'Target Pimpinan',data:tgt,borderColor:'#dc2626',borderDash:[6,4],pointRadius:2,tension:.2},
+    {label:'Realisasi Sekarang',data:act,borderColor:'#1a56db',backgroundColor:'#1a56db',pointRadius:4,tension:.2,spanGaps:true},
+    {label:'Proyeksi jika OK Terbayar',data:proy,borderColor:'#7c3aed',borderDash:[3,3],pointRadius:6,spanGaps:true}
+  ]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom'}}}});
 }
 
 function runDashboard() {
